@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import { ChevronLeft, ChevronRight, Plus, CreditCard, Home, User, Calendar, List, SlidersHorizontal, X } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus, CreditCard, Home, User, Calendar, List, SlidersHorizontal, X, ShieldCheck, Smartphone, Repeat, Receipt } from "lucide-react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
 import { getTransactions, getCategories, getMembers } from "@/lib/supabase/queries"
@@ -28,6 +28,10 @@ const iconMap: Record<string, any> = {
     '교육': GraduationCap,
     '육아': Baby,
     '선물': Gift,
+    '보험': ShieldCheck,
+    '통신': Smartphone,
+    '구독': Repeat,
+    '세금/공과금': Receipt,
     '기타': MoreHorizontal,
     // 수입
     '급여': Banknote,
@@ -63,6 +67,10 @@ const colorMap: Record<string, string> = {
     '교육': 'bg-green-100 text-green-600',
     '육아': 'bg-yellow-100 text-yellow-600',
     '선물': 'bg-pink-100 text-pink-600',
+    '보험': 'bg-teal-100 text-teal-600',
+    '통신': 'bg-sky-100 text-sky-600',
+    '구독': 'bg-rose-100 text-rose-600',
+    '세금/공과금': 'bg-slate-100 text-slate-600',
     '기타': 'bg-gray-100 text-gray-600',
     // 수입
     '급여': 'bg-green-100 text-green-700',

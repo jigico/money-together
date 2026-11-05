@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { X, RotateCcw } from "lucide-react"
+import { X, RotateCcw, ShieldCheck, Smartphone, Repeat, Receipt } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import type { Category, Member, TransactionUI, TransactionType } from "@/types/database"
 import {
@@ -16,7 +16,7 @@ const iconMap: Record<string, any> = {
     '주거': HomeIcon, '병원': Hospital, '건강': Heart, '여가': Gamepad2,
     '여행': Plane, '의복/미용': Shirt, '자동차': Car, '문화/여가': Theater,
     '여행/숙박': Hotel, '경조사': Gift, '교육': GraduationCap, '육아': Baby,
-    '선물': Gift, '기타': MoreHorizontal,
+    '선물': Gift, '보험': ShieldCheck, '통신': Smartphone, '구독': Repeat, '세금/공과금': Receipt, '기타': MoreHorizontal,
     '급여': Banknote, '부업': Briefcase, '이자': Landmark, '기타수입': CircleDollarSign,
     '적금': PiggyBank, '청약': Building2, '비상금': Shield,
     '주식': TrendingUp, '펀드': BarChart2, '부동산': Building, '코인': Bitcoin,
@@ -31,7 +31,7 @@ const colorMap: Record<string, string> = {
     '자동차': 'bg-blue-100 text-blue-600', '문화/여가': 'bg-purple-100 text-purple-600',
     '여행/숙박': 'bg-cyan-100 text-cyan-600', '경조사': 'bg-amber-100 text-amber-600',
     '교육': 'bg-green-100 text-green-600', '육아': 'bg-yellow-100 text-yellow-600',
-    '선물': 'bg-pink-100 text-pink-600', '기타': 'bg-gray-100 text-gray-600',
+    '선물': 'bg-pink-100 text-pink-600', '보험': 'bg-teal-100 text-teal-600', '통신': 'bg-sky-100 text-sky-600', '구독': 'bg-rose-100 text-rose-600', '세금/공과금': 'bg-slate-100 text-slate-600', '기타': 'bg-gray-100 text-gray-600',
     '급여': 'bg-green-100 text-green-700', '부업': 'bg-emerald-100 text-emerald-600',
     '이자': 'bg-teal-100 text-teal-600', '기타수입': 'bg-green-100 text-green-600',
     '적금': 'bg-blue-100 text-blue-600', '청약': 'bg-sky-100 text-sky-600',
@@ -48,7 +48,7 @@ const TYPE_LABELS: Record<TransactionType, { label: string; color: string; bg: s
 }
 
 const TYPE_CATEGORY_NAMES: Record<TransactionType, string[]> = {
-    expense: ['식비', '교통', '카페', '생활', '주거', '병원', '건강', '여가', '여행', '의복/미용', '자동차', '문화/여가', '여행/숙박', '경조사', '교육', '육아', '선물', '기타'],
+    expense: ['식비', '교통', '카페', '생활', '주거', '병원', '건강', '여가', '여행', '의복/미용', '자동차', '문화/여가', '여행/숙박', '경조사', '교육', '육아', '선물', '보험', '통신', '구독', '세금/공과금', '기타'],
     income: ['급여', '부업', '이자', '기타수입'],
     savings: ['적금', '청약', '비상금'],
     investment: ['주식', '펀드', '부동산', '코인'],

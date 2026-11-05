@@ -252,5 +252,9 @@ INSERT INTO categories (name, icon, color, is_system) VALUES
   ('생활', '🧺', '#a78bfa', false),
   ('주거', '🏠', '#34d399', false),
   ('병원', '🏥', '#ec4899', false),
+  ('보험', '🛡️', '#14b8a6', false),
+  ('통신', '📱', '#0ea5e9', false),
+  ('구독', '🔁', '#f43f5e', false),
+  ('세금/공과금', '🧾', '#64748b', false),
   ('기타', '📦', '#9ca3af', false)
 ON CONFLICT (name) DO NOTHING;

@@ -8,7 +8,7 @@ import { getCurrentUserMemberId } from "@/lib/supabase/helpers"
 import { addFrequentTransaction, addTransaction } from "@/lib/supabase/mutations"
 import { getCategories, getFrequentTransactions, getMembers } from "@/lib/supabase/queries"
 import type { Category, FrequentTransaction, Member, TransactionType } from "@/types/database"
-import { Baby, Banknote, BarChart2, Bitcoin, Briefcase, Building, Building2, Calendar, Car, ChevronDown, ChevronLeft, CircleDollarSign, Coffee, Gamepad2, Gift, GraduationCap, Heart, Home, Hospital, Hotel, Landmark, MoreHorizontal, PiggyBank, Plane, RotateCcw, Shield, Shirt, ShoppingBasket, Theater, TrendingUp, Utensils, X, Zap } from "lucide-react"
+import { Baby, Banknote, BarChart2, Bitcoin, Briefcase, Building, Building2, Calendar, Car, ChevronDown, ChevronLeft, CircleDollarSign, Coffee, Gamepad2, Gift, GraduationCap, Heart, Home, Hospital, Hotel, Landmark, MoreHorizontal, PiggyBank, Plane, RotateCcw, Shield, Shirt, ShoppingBasket, Theater, TrendingUp, Utensils, X, Zap, ShieldCheck, Smartphone, Repeat, Receipt } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -32,6 +32,10 @@ const iconMap: Record<string, any> = {
     '교육': GraduationCap,
     '육아': Baby,
     '선물': Gift,
+    '보험': ShieldCheck,
+    '통신': Smartphone,
+    '구독': Repeat,
+    '세금/공과금': Receipt,
     '기타': MoreHorizontal,
     // 수입
     '급여': Banknote,
@@ -68,6 +72,10 @@ const colorMap: Record<string, string> = {
     '교육': 'bg-green-100 text-green-600',
     '육아': 'bg-yellow-100 text-yellow-600',
     '선물': 'bg-pink-100 text-pink-600',
+    '보험': 'bg-teal-100 text-teal-600',
+    '통신': 'bg-sky-100 text-sky-600',
+    '구독': 'bg-rose-100 text-rose-600',
+    '세금/공과금': 'bg-slate-100 text-slate-600',
     '기타': 'bg-gray-100 text-gray-600',
     // 수입
     '급여': 'bg-green-100 text-green-700',
@@ -153,7 +161,7 @@ export default function AddPage() {
 
     // 유형별 카테고리 필터
     const TYPE_CATEGORY_NAMES: Record<TransactionType, string[]> = {
-        expense: ['식비', '교통', '카페', '생활', '주거', '병원', '건강', '여가', '여행', '의복/미용', '자동차', '문화/여가', '여행/숙박', '경조사', '교육', '육아', '선물', '기타'],
+        expense: ['식비', '교통', '카페', '생활', '주거', '병원', '건강', '여가', '여행', '의복/미용', '자동차', '문화/여가', '여행/숙박', '경조사', '교육', '육아', '선물', '보험', '통신', '구독', '세금/공과금', '기타'],
         income: ['급여', '부업', '이자', '기타수입'],
         savings: ['적금', '청약', '비상금'],
         investment: ['주식', '펀드', '부동산', '코인'],
