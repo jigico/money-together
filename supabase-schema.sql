@@ -1,5 +1,5 @@
 -- Money Together Supabase 데이터베이스 스키마 (Multi-Household Support)
--- 최종 업데이트: 2026-06-10 (보안 RLS 적용)
+-- 최종 업데이트: 2026-12-23 (migration 007까지 반영)
 
 -- 1. Groups 테이블 (부부/가구 그룹)
 CREATE TABLE IF NOT EXISTS groups (
@@ -120,6 +120,15 @@ RETURNS UUID AS $$
   SELECT group_id FROM public.members WHERE user_id = auth.uid() LIMIT 1;
 $$ LANGUAGE sql SECURITY DEFINER STABLE;
 
+-- RLS를 우회해 그룹의 멤버 존재 여부만 확인 (members INSERT 정책용)
+CREATE OR REPLACE FUNCTION public.group_has_members(gid UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM public.members WHERE group_id = gid);
+$$ LANGUAGE sql SECURITY DEFINER STABLE;
+
+REVOKE ALL ON FUNCTION public.group_has_members(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.group_has_members(UUID) TO authenticated;
+
 -- ─────────────────────────────────────────────────────────────────────────────
 -- RLS 정책 (Auth 기반 - 그룹 단위 격리)
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -131,15 +140,17 @@ CREATE POLICY "Authenticated users can create groups"
   ON groups FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
 CREATE POLICY "Members can update own group"
   ON groups FOR UPDATE USING (id = public.user_group_id());
--- 온보딩/초대 시 초대 코드로 그룹 조회 허용
-CREATE POLICY "Authenticated users can lookup groups by invite code"
-  ON groups FOR SELECT USING (auth.uid() IS NOT NULL);
 
 -- Members
 CREATE POLICY "Members can read group members"
   ON members FOR SELECT USING (group_id = public.user_group_id());
-CREATE POLICY "Users can insert themselves as members"
-  ON members FOR INSERT WITH CHECK (auth.uid() IS NOT NULL AND user_id = auth.uid());
+-- 직접 INSERT는 그룹의 첫 멤버(생성자)만 허용. 기존 그룹 가입은 join_group_by_code RPC로만 가능
+CREATE POLICY "Users can create first member of a group"
+  ON members FOR INSERT WITH CHECK (
+    auth.uid() IS NOT NULL
+    AND user_id = auth.uid()
+    AND NOT public.group_has_members(group_id)
+  );
 CREATE POLICY "Users can update own member info"
   ON members FOR UPDATE USING (user_id = auth.uid());
 
@@ -186,39 +197,71 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.frequent_transactions TO authenti
 GRANT SELECT, INSERT, UPDATE ON public.budgets TO authenticated;
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- RPC 함수: delete_category_safe (권한 검증 포함)
+-- RPC 함수: join_group_by_code (초대 코드가 정확히 일치할 때만 가입)
 -- ─────────────────────────────────────────────────────────────────────────────
-CREATE OR REPLACE FUNCTION delete_category_safe(target_id UUID)
-RETURNS void AS $$
+CREATE OR REPLACE FUNCTION public.join_group_by_code(p_code TEXT, p_member_name TEXT)
+RETURNS TABLE(group_id UUID, group_name TEXT, status TEXT) AS $$
 DECLARE
-  uncategorized_id UUID;
-  caller_group_id UUID;
+  v_uid UUID := auth.uid();
+  v_group_id UUID;
+  v_group_name TEXT;
 BEGIN
-  -- 호출자의 group_id 확인
-  SELECT group_id INTO caller_group_id
-  FROM members WHERE user_id = auth.uid();
-
-  IF caller_group_id IS NULL THEN
-    RAISE EXCEPTION '인증되지 않은 사용자입니다.';
+  IF v_uid IS NULL THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'unauthenticated'::TEXT;
+    RETURN;
   END IF;
 
-  SELECT id INTO uncategorized_id FROM categories WHERE is_system = true LIMIT 1;
-  IF uncategorized_id IS NULL THEN
-    RAISE EXCEPTION '미분류 카테고리를 찾을 수 없습니다.';
+  SELECT g.id, g.name INTO v_group_id, v_group_name
+  FROM public.groups g
+  WHERE g.invite_code = upper(trim(p_code))
+  LIMIT 1;
+
+  IF v_group_id IS NULL THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'invalid_code'::TEXT;
+    RETURN;
   END IF;
 
-  -- 해당 그룹의 트랜잭션만 업데이트
-  UPDATE transactions
-  SET category_id = uncategorized_id
-  WHERE category_id = target_id AND group_id = caller_group_id;
+  -- 이미 어떤 그룹에 속해 있는지 확인 (members.user_id UNIQUE)
+  IF EXISTS (SELECT 1 FROM public.members WHERE user_id = v_uid) THEN
+    IF EXISTS (SELECT 1 FROM public.members WHERE user_id = v_uid AND members.group_id = v_group_id) THEN
+      RETURN QUERY SELECT v_group_id, v_group_name, 'already_member'::TEXT;
+    ELSE
+      RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 'already_in_other_group'::TEXT;
+    END IF;
+    RETURN;
+  END IF;
 
-  UPDATE frequent_transactions
-  SET category_id = uncategorized_id
-  WHERE category_id = target_id AND group_id = caller_group_id;
+  INSERT INTO public.members (group_id, user_id, name, role, avatar, color, bg_color)
+  VALUES (v_group_id, v_uid, p_member_name, 'member', '👤', '#10B981', '#10B981');
 
-  DELETE FROM categories WHERE id = target_id AND is_system = false;
+  RETURN QUERY SELECT v_group_id, v_group_name, 'joined'::TEXT;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 실행 권한: 인증된 사용자만
+REVOKE ALL ON FUNCTION public.join_group_by_code(TEXT, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.join_group_by_code(TEXT, TEXT) TO authenticated;
+
+-- RPC 함수: create_group (그룹 생성 + 생성자를 첫 멤버로 등록)
+CREATE OR REPLACE FUNCTION public.create_group(p_group_name TEXT, p_member_name TEXT)
+RETURNS TABLE(group_id UUID, invite_code TEXT) AS $$
+DECLARE
+  v_group_id UUID;
+  v_invite_code TEXT;
+BEGIN
+  INSERT INTO public.groups AS g (name) VALUES (p_group_name)
+  RETURNING g.id, g.invite_code INTO v_group_id, v_invite_code;
+
+  -- 미인증(user_id NULL)이거나 이미 다른 그룹에 있으면 제약 위반으로 전체 취소된다
+  INSERT INTO public.members (group_id, user_id, name, role, avatar, color, bg_color)
+  VALUES (v_group_id, auth.uid(), p_member_name, 'admin', '👤', '#3B82F6', '#3B82F6');
+
+  RETURN QUERY SELECT v_group_id, v_invite_code;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.create_group(TEXT, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_group(TEXT, TEXT) TO authenticated;
 
 -- RPC 함수: increment_frequent_usage (권한 검증 포함)
 CREATE OR REPLACE FUNCTION increment_frequent_usage(row_id UUID)
