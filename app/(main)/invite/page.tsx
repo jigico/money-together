@@ -6,6 +6,7 @@ import { getCurrentGroupInfo, regenerateInviteCode } from "@/lib/supabase/group-
 import { Copy, Check, Share2, ArrowLeft, QrCode, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { QRCodeSVG } from "qrcode.react"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function InvitePage() {
     const router = useRouter()
@@ -72,8 +73,40 @@ export default function InvitePage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                <div className="text-gray-500">로딩 중...</div>
+            <div role="status" aria-label="불러오는 중" className="min-h-screen bg-[#F5F5F7] pb-24">
+                <div className="bg-white px-5 py-6 shadow-sm">
+                    <div className="flex items-center gap-3">
+                        <Skeleton className="w-10 h-10 -ml-2 rounded-full" />
+                        <h1 className="text-xl font-semibold text-gray-900">그룹 초대</h1>
+                    </div>
+                </div>
+
+                <div className="px-5 pt-8">
+                    <div className="bg-white rounded-2xl p-6 shadow-sm mb-6">
+                        <Skeleton className="h-5 w-12 mb-2" />
+                        <Skeleton className="h-7 w-32 mb-6" />
+                        <Skeleton className="h-5 w-16 mb-3" />
+                        <Skeleton className="h-[68px] rounded-xl" />
+                        <div className="grid grid-cols-2 gap-3 mt-4">
+                            <Skeleton className="h-12 rounded-xl" />
+                            <Skeleton className="h-12 rounded-xl" />
+                        </div>
+                        <Skeleton className="h-12 mt-3 rounded-xl" />
+                        <Skeleton className="h-5 w-32 mx-auto mt-4 mb-3" />
+                    </div>
+
+                    <div className="bg-white rounded-2xl p-6 shadow-sm">
+                        <Skeleton className="h-7 w-24 mb-4" />
+                        <div className="space-y-3">
+                            {[0, 1, 2].map((i) => (
+                                <div key={i} className="flex gap-3">
+                                    <Skeleton className="w-6 h-6 rounded-full" />
+                                    <Skeleton className="h-6 flex-1" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
         )
     }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/supabase/mutations"
 import type { FrequentTransaction, Category, TransactionType } from "@/types/database"
 import { FREQUENT_LIMIT } from "@/lib/constants"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
     Utensils, Car, Coffee, ShoppingBasket, Home, Hospital, Heart, Gamepad2,
     Plane, MoreHorizontal, Shirt, Theater, Hotel, Gift, GraduationCap, Baby,
@@ -186,8 +187,32 @@ export default function FrequentTemplatesPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                <div className="text-gray-500">불러오는 중...</div>
+            <div role="status" aria-label="불러오는 중" className="min-h-screen bg-[#F5F5F7] pb-10">
+                <div className="flex items-center justify-between px-4 pt-14 pb-4">
+                    <Skeleton className="w-10 h-10 rounded-full" />
+                    <h1 className="text-lg font-semibold text-gray-900">자주 쓰는 내역 관리</h1>
+                    <Skeleton className="w-10 h-10 rounded-full" />
+                </div>
+
+                <div className="px-5 mb-4">
+                    <Skeleton className="h-6 w-32" />
+                    <Skeleton className="mt-2 h-1.5 rounded-full" />
+                </div>
+
+                <div className="px-5 space-y-3">
+                    {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                            <Skeleton className="w-11 h-11 rounded-xl" />
+                            <div className="flex-1 space-y-1.5">
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-4 w-32" />
+                                <Skeleton className="h-4 w-16" />
+                            </div>
+                            <Skeleton className="w-8 h-8 rounded-xl" />
+                            <Skeleton className="w-8 h-8 rounded-xl" />
+                        </div>
+                    ))}
+                </div>
             </div>
         )
     }

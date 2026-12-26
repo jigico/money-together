@@ -2,6 +2,7 @@
 
 import { AmountInput } from "@/components/entry/amount-input"
 import { CalendarDatePicker } from "@/components/entry/calendar-date-picker"
+import { EntryFormSkeleton } from "@/components/entry/entry-form-skeleton"
 import { MemberSelector } from "@/components/entry/member-selector"
 import { NumberKeypad } from "@/components/entry/number-keypad"
 import { addFrequentTransaction, deleteTransaction, updateTransaction } from "@/lib/supabase/mutations"
@@ -255,11 +256,7 @@ export default function TransactionDetailPage() {
     const isValid = amount.length > 0 && selectedCategory !== null && payee.trim().length > 0 && !saving
 
     if (loading) {
-        return (
-            <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                <div className="text-gray-500">데이터를 불러오는 중...</div>
-            </div>
-        )
+        return <EntryFormSkeleton title="내역 수정" />
     }
 
     return (

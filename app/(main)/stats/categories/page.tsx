@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { PieChart, Pie, Cell } from "recharts"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from "lucide-react"
 import { getCategoryDetail, type CategoryDetailItem } from "@/lib/supabase/queries"
 
@@ -85,16 +86,7 @@ function CategoryDetailContent() {
             </div>
 
             {loading ? (
-                <div className="px-5 space-y-4">
-                    <div className="bg-white rounded-3xl p-6 shadow-sm">
-                        <div className="h-[180px] bg-gray-100 rounded-2xl animate-pulse" />
-                    </div>
-                    <div className="bg-white rounded-3xl p-6 shadow-sm space-y-3">
-                        {[0, 1, 2, 3].map((i) => (
-                            <div key={i} className="h-10 bg-gray-100 rounded-xl animate-pulse" />
-                        ))}
-                    </div>
-                </div>
+                <CategoryListSkeleton />
             ) : items.length === 0 ? (
                 <div className="px-5">
                     <Card className="bg-white rounded-3xl p-8 shadow-sm border-0 text-center">
@@ -190,12 +182,34 @@ function CategoryDetailContent() {
     )
 }
 
+function CategoryListSkeleton() {
+    return (
+        <div role="status" aria-label="불러오는 중" className="px-5 space-y-4">
+            <div className="bg-white rounded-3xl p-6 shadow-sm">
+                <Skeleton className="h-[200px] rounded-2xl bg-gray-100" />
+            </div>
+            <div className="bg-white rounded-3xl p-6 shadow-sm space-y-3">
+                {[0, 1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-10 rounded-xl bg-gray-100" />
+                ))}
+            </div>
+        </div>
+    )
+}
+
 export default function CategoryDetailPage() {
     return (
         <Suspense
             fallback={
-                <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                    <p className="text-gray-500">불러오는 중...</p>
+                <div className="min-h-screen bg-[#F5F5F7] pb-32">
+                    <div className="px-5 pt-14 pb-6 flex items-center gap-3">
+                        <Skeleton className="w-10 h-10 rounded-full" />
+                        <div>
+                            <h1 className="text-xl font-semibold text-gray-900 tracking-tight">카테고리별 지출</h1>
+                            <Skeleton className="h-4 w-16 mt-0.5" />
+                        </div>
+                    </div>
+                    <CategoryListSkeleton />
                 </div>
             }
         >

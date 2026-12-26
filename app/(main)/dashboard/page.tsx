@@ -9,6 +9,7 @@ import { FloatingActionButton } from "@/components/dashboard/floating-action-but
 import { getTransactions, getDashboardSummary, getMembers } from "@/lib/supabase/queries"
 import { getBudget } from "@/lib/supabase/budget"
 import { IncomeRatioCard } from "@/components/dashboard/income-ratio-card"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { Member } from "@/types/database"
 
 export default function MoneyTogetherDashboard() {
@@ -86,8 +87,64 @@ export default function MoneyTogetherDashboard() {
     // 로딩 상태
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F5F5F7] pb-24 flex items-center justify-center">
-                <div className="text-gray-500">데이터를 불러오는 중...</div>
+            <div role="status" aria-label="불러오는 중" className="min-h-screen bg-[#F5F5F7] pb-24">
+                <div className="px-5 pt-14 pb-8">
+                    <div className="flex items-center justify-between mb-8">
+                        <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">머니투게더</h1>
+                        <Skeleton className="h-8 w-14 rounded-full" />
+                    </div>
+
+                    {/* 이번 달 지출 */}
+                    <div className="bg-white rounded-3xl p-6 shadow-sm">
+                        <Skeleton className="h-5 w-20 mb-2" />
+                        <Skeleton className="h-12 w-56" />
+                        <div className="mt-4 pt-4 border-t border-gray-200">
+                            <Skeleton className="h-5 mb-1" />
+                            <Skeleton className="h-5 mb-3" />
+                            <Skeleton className="h-2 rounded-full" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* 수입 배분 */}
+                <div className="bg-white rounded-3xl p-6 shadow-sm mx-5 mb-6">
+                    <Skeleton className="h-5 w-32 mb-4" />
+                    <Skeleton className="h-14 w-40 mb-4" />
+                    <Skeleton className="h-3 rounded-full mb-4" />
+                    <div className="space-y-2">
+                        {[0, 1, 2].map((i) => (
+                            <Skeleton key={i} className="h-6 bg-gray-100" />
+                        ))}
+                    </div>
+                </div>
+
+                {/* 전월 대비·오늘 지출 */}
+                <div className="grid grid-cols-2 gap-3 px-5 mb-8">
+                    {[0, 1].map((i) => (
+                        <div key={i} className="bg-white rounded-2xl p-5 shadow-sm">
+                            <Skeleton className="w-10 h-10 rounded-full mb-2" />
+                            <Skeleton className="h-4 w-14 mb-1" />
+                            <Skeleton className="h-7 w-20" />
+                        </div>
+                    ))}
+                </div>
+
+                {/* 최근 내역 */}
+                <div className="px-5">
+                    <Skeleton className="h-7 w-24 mb-4" />
+                    <div className="bg-white rounded-3xl shadow-sm divide-y divide-gray-100">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                            <div key={i} className="px-5 py-4 flex items-center gap-4">
+                                <Skeleton className="w-11 h-11 rounded-2xl" />
+                                <div className="flex-1 space-y-2">
+                                    <Skeleton className="h-4 w-20" />
+                                    <Skeleton className="h-3 w-28" />
+                                </div>
+                                <Skeleton className="h-5 w-20" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
         )
     }

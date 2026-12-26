@@ -9,6 +9,7 @@ import { getTransactions, getCategories, getMembers } from "@/lib/supabase/queri
 import type { TransactionUI, Category, Member, TransactionType } from "@/types/database"
 import { Utensils, Car, Coffee, ShoppingBasket, Home as HomeIcon, Hospital, MoreHorizontal, Heart, Gamepad2, Plane, Shirt, Theater, Hotel, Gift, GraduationCap, Baby, Banknote, Briefcase, Landmark, CircleDollarSign, PiggyBank, Building2, Shield, TrendingUp, BarChart2, Building, Bitcoin } from "lucide-react"
 import { FilterModal } from "@/components/history/filter-modal"
+import { Skeleton } from "@/components/ui/skeleton"
 
 const iconMap: Record<string, any> = {
     '식비': Utensils,
@@ -351,11 +352,7 @@ function HistoryContent() {
     }
 
     if (loading) {
-        return (
-            <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center pb-24">
-                <div className="text-gray-500">데이터를 불러오는 중...</div>
-            </div>
-        )
+        return <HistorySkeleton />
     }
 
     return (
@@ -806,15 +803,53 @@ function HistoryContent() {
     )
 }
 
+function HistorySkeleton() {
+    return (
+        <div role="status" aria-label="불러오는 중" className="min-h-screen bg-[#F5F5F7] pb-24">
+            <div className="border-b border-gray-200/30 px-5 pt-12 pb-3 flex items-center justify-between">
+                <Skeleton className="w-8 h-8 rounded-full" />
+                <Skeleton className="h-10 w-32 rounded-xl" />
+                <Skeleton className="w-8 h-8 rounded-full" />
+            </div>
+
+            <div className="px-5 pt-6 pb-2">
+                <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100/50">
+                    <Skeleton className="h-5 w-28 mb-2" />
+                    <Skeleton className="h-9 w-44" />
+                </div>
+                <div className="flex justify-end gap-2 mt-3">
+                    <Skeleton className="w-10 h-10 rounded-xl" />
+                    <Skeleton className="w-10 h-10 rounded-xl" />
+                </div>
+            </div>
+
+            <div className="px-5 pt-4">
+                {[2, 3].map((rows) => (
+                    <div key={rows} className="mb-6">
+                        <div className="py-2">
+                            <Skeleton className="h-5 w-24" />
+                        </div>
+                        <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
+                            {Array.from({ length: rows }, (_, i) => (
+                                <div key={i} className="px-4 py-4 flex items-center gap-4">
+                                    <Skeleton className="w-11 h-11 rounded-full" />
+                                    <div className="flex-1">
+                                        <Skeleton className="h-5 w-32" />
+                                    </div>
+                                    <Skeleton className="h-6 w-20" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
 export default function HistoryPage() {
     return (
-        <Suspense
-            fallback={
-                <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                    <p className="text-gray-500">불러오는 중...</p>
-                </div>
-            }
-        >
+        <Suspense fallback={<HistorySkeleton />}>
             <HistoryContent />
         </Suspense>
     )

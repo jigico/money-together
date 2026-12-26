@@ -26,6 +26,7 @@ import {
 import Link from "next/link"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { supabase } from "@/lib/supabase/client"
 import { getCurrentGroupInfo } from "@/lib/supabase/group-info"
 import { getMembers } from "@/lib/supabase/queries"
@@ -169,8 +170,50 @@ export default function ProfilePage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
-                <div className="text-gray-500">로딩 중...</div>
+            <div role="status" aria-label="불러오는 중" className="min-h-screen bg-[#F5F5F7] pb-24">
+                <div className="px-5 pt-14 pb-6">
+                    <h1 className="text-2xl font-semibold text-gray-900 tracking-tight">마이페이지</h1>
+                </div>
+
+                {/* 프로필 */}
+                <div className="px-5 mb-6">
+                    <div className="bg-white rounded-3xl p-6 shadow-sm">
+                        <div className="flex items-center gap-4 mb-4">
+                            <Skeleton className="h-20 w-20 rounded-full" />
+                            <div className="flex-1">
+                                <Skeleton className="h-7 w-24 mb-1" />
+                                <Skeleton className="h-5 w-40" />
+                            </div>
+                        </div>
+                        <div className="pt-4 border-t border-gray-100 flex justify-between">
+                            <Skeleton className="h-6 w-16" />
+                            <Skeleton className="h-6 w-24" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* 가족 초대 */}
+                <div className="px-5 mb-6">
+                    <div className="bg-white rounded-3xl p-6 shadow-sm">
+                        <Skeleton className="h-7 w-32 mb-1" />
+                        <Skeleton className="h-5 w-40 mb-4" />
+                        <Skeleton className="h-[88px] rounded-2xl mb-3 bg-gray-100" />
+                        <Skeleton className="h-[52px] rounded-2xl" />
+                    </div>
+                </div>
+
+                {/* 가계부 관리 */}
+                <div className="px-5">
+                    <Skeleton className="h-5 w-20 mb-3 mx-2" />
+                    <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-100">
+                        {[0, 1, 2].map((i) => (
+                            <div key={i} className="px-5 py-4 flex items-center gap-3">
+                                <Skeleton className="w-9 h-9 rounded-xl" />
+                                <Skeleton className="h-5 w-32" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </div>
         )
     }
