@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import CardImportPage from './page'
 import * as api from '@/lib/supabase/card-import'
 
@@ -53,20 +53,10 @@ describe('카드 결제 자동 등록 화면', () => {
         expect(mocked.issueCardImportToken).not.toHaveBeenCalled()
     })
 
-    it('확인 필요 건을 등록 화면으로 연결하고 지울 수 있다', async () => {
-        window.confirm = jest.fn(() => true)
+    it('확인 필요 건은 목록 대신 따로 보는 화면으로 연결한다', async () => {
         mocked.getCardImportReviews.mockResolvedValue([review])
-        mocked.deleteCardImportReview.mockResolvedValue(true)
         render(<CardImportPage />)
-        expect((await screen.findByText('내역 등록')).getAttribute('href')).toBe('/add?import=r1')
-        fireEvent.click(screen.getByText('지우기'))
-        await waitFor(() => expect(screen.queryByText(review.raw_text)).toBeNull())
-    })
-
-    it('취소 건은 마이너스로 등록하는 버튼이 나온다', async () => {
-        mocked.getCardImportReviews.mockResolvedValue([{ ...review, reason: 'cancel' }])
-        render(<CardImportPage />)
-        expect((await screen.findByText('마이너스로 등록')).getAttribute('href')).toBe('/add?import=r1')
-        expect(screen.queryByText('내역 등록')).toBeNull()
+        expect((await screen.findByText(/확인이 필요한 카드 결제 1건/)).closest('a')?.getAttribute('href')).toBe('/card-import/reviews')
+        expect(screen.queryByText(review.raw_text)).toBeNull()
     })
 })

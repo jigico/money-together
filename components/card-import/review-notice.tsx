@@ -17,7 +17,7 @@ export function CardImportReviewNotice() {
 
     return (
         <Link
-            href="/card-import"
+            href="/card-import/reviews"
             className="mt-3 flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 active:scale-[0.98] transition-transform"
         >
             <CreditCard className="w-5 h-5" />

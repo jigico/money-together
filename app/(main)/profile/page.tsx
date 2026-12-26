@@ -6,6 +6,7 @@ import {
     User,
     Home,
     TrendingUp,
+    CircleAlert,
     CreditCard,
     Settings,
     ChevronRight,
@@ -347,6 +348,16 @@ export default function ProfilePage() {
                                     <CreditCard className="w-5 h-5 text-purple-600" />
                                 </div>
                                 <span className="text-[15px] font-medium text-gray-900">카드 결제 자동 등록</span>
+                            </div>
+                            <ChevronRight className="w-5 h-5 text-gray-400" />
+                        </Link>
+                        <div className="border-t border-gray-100" />
+                        <Link href="/card-import/reviews" className="w-full px-5 py-4 flex items-center justify-between active:bg-gray-50 transition-colors">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center">
+                                    <CircleAlert className="w-5 h-5 text-orange-600" />
+                                </div>
+                                <span className="text-[15px] font-medium text-gray-900">확인 필요한 카드 결제</span>
                             </div>
                             <ChevronRight className="w-5 h-5 text-gray-400" />
                         </Link>

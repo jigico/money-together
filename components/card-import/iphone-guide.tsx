@@ -116,7 +116,7 @@ export function IphoneGuide({ token }: { token: string | null }) {
                         <p>실행 중 표시를 눌러 중지하거나 단축어 앱을 완전히 닫았다가 다시 여세요. 자동화에 URL 콘텐츠 가져오기 말고 다른 동작이 있으면 지우세요.</p>
                     </Help>
                     <Help title="시험은 됐는데 결제가 등록되지 않아요">
-                        <p>이 화면 위쪽에 &lsquo;확인 필요&rsquo;가 있는지 먼저 보세요. 읽지 못한 결제가 거기에 남아요.</p>
+                        <p>이 화면 위쪽에 &lsquo;확인이 필요한 카드 결제&rsquo; 안내가 있는지 먼저 보세요. 읽지 못한 결제가 거기에 남아요.</p>
                         <p>없다면 자동화가 &lsquo;즉시 실행&rsquo;인지, text 오른쪽 칸이 직접 친 글자가 아니라 &lsquo;단축어 입력&rsquo;인지 확인하세요.</p>
                         <p>카드 문자에 &lsquo;승인&rsquo;이라는 말이 없으면 메시지 포함 내용을 &lsquo;누적&rsquo;으로 바꾸세요.</p>
                     </Help>
