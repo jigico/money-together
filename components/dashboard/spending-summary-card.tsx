@@ -38,7 +38,7 @@ export function SpendingSummaryCard({ totalSpent, budget, className }: SpendingS
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                     <div
                         className={`h-full rounded-full transition-all ${isOverBudget ? "bg-red-500" : "bg-[#0047AB]"}`}
-                        style={{ width: `${Math.min(percentage, 100)}%` }}
+                        style={{ width: `${Math.min(Math.max(percentage, 0), 100)}%` }}
                     />
                 </div>
             </div>

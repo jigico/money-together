@@ -4,6 +4,7 @@ import { Keyboard, LayoutGrid } from "lucide-react"
 
 interface AmountInputProps {
     amount: string
+    negative?: boolean // 결제 취소 내역. amount는 부호 없이 숫자만 받는다
     onAmountChange: (digits: string) => void
     keypadVisible: boolean
     onToggleKeypad: () => void
@@ -13,8 +14,8 @@ interface AmountInputProps {
 // 금액 표시 + 입력 필드.
 // 기본은 네이티브 키보드 입력(모바일 숫자 키보드/PC 키보드),
 // 토글 버튼으로 커스텀 키패드 모드 전환 (이때 입력창은 readOnly로 OS 키보드 차단).
-export function AmountInput({ amount, onAmountChange, keypadVisible, onToggleKeypad, className }: AmountInputProps) {
-    const formatted = amount ? Number(amount).toLocaleString("ko-KR") : ""
+export function AmountInput({ amount, negative, onAmountChange, keypadVisible, onToggleKeypad, className }: AmountInputProps) {
+    const formatted = amount ? `${negative ? "-" : ""}${Number(amount).toLocaleString("ko-KR")}` : ""
 
     return (
         <div className={`relative flex items-baseline justify-center gap-1 px-14 ${className || ''}`}>

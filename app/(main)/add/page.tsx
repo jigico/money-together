@@ -151,6 +151,7 @@ export default function AddPage() {
                     setCardImport(review)
                     if (review.amount) setAmount(String(review.amount))
                     setPayee(review.payee ?? "")
+                    if (review.reason === 'cancel') setDescription('결제 취소')
                     if (review.used_on) setSelectedDate(new Date(`${review.used_on}T00:00:00`))
                 }
 
@@ -220,13 +221,15 @@ export default function AddPage() {
         }
     }
 
+    const isCancel = cardImport?.reason === 'cancel'
+
     const handleSave = async () => {
         if (!amount || !selectedCategory || !selectedMemberId) return
 
         setSaving(true)
         try {
             await addTransaction({
-                amount: Number(amount),
+                amount: isCancel ? -Number(amount) : Number(amount),
                 category_id: selectedCategory,
                 member_id: selectedMemberId,
                 payee: payee,
@@ -329,6 +332,7 @@ export default function AddPage() {
             <div className="py-4 flex-shrink-0">
                 <AmountInput
                     amount={amount}
+                    negative={isCancel}
                     onAmountChange={setAmount}
                     keypadVisible={keypadVisible}
                     onToggleKeypad={() => setKeypadVisible((v) => !v)}

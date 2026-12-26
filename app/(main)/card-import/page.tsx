@@ -17,7 +17,7 @@ import type { CardImportReview } from "@/types/database"
 const REASON_LABEL: Record<CardImportReview['reason'], string> = {
     unreadable: '내용을 정확히 읽지 못했어요',
     duplicate: '같은 금액이 연달아 결제됐어요',
-    cancel: '취소된 결제예요. 등록한 내역이 있으면 직접 지워 주세요',
+    cancel: '취소된 결제인데 맞는 지출을 찾지 못했어요. 등록하면 마이너스 내역으로 들어가요',
 }
 
 export default function CardImportPage() {
@@ -111,14 +111,12 @@ export default function CardImportPage() {
                                             >
                                                 지우기
                                             </button>
-                                            {review.reason !== 'cancel' && (
-                                                <Link
-                                                    href={`/add?import=${review.id}`}
-                                                    className="flex-1 rounded-xl bg-[#0047AB] py-3 text-center text-sm font-semibold text-white active:scale-[0.98] transition-transform"
-                                                >
-                                                    내역 등록
-                                                </Link>
-                                            )}
+                                            <Link
+                                                href={`/add?import=${review.id}`}
+                                                className="flex-1 rounded-xl bg-[#0047AB] py-3 text-center text-sm font-semibold text-white active:scale-[0.98] transition-transform"
+                                            >
+                                                {review.reason === 'cancel' ? '마이너스로 등록' : '내역 등록'}
+                                            </Link>
                                         </div>
                                     </Card>
                                 ))}

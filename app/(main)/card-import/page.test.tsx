@@ -63,10 +63,10 @@ describe('카드 결제 자동 등록 화면', () => {
         await waitFor(() => expect(screen.queryByText(review.raw_text)).toBeNull())
     })
 
-    it('취소 건은 지출로 등록하는 버튼이 없다', async () => {
+    it('취소 건은 마이너스로 등록하는 버튼이 나온다', async () => {
         mocked.getCardImportReviews.mockResolvedValue([{ ...review, reason: 'cancel' }])
         render(<CardImportPage />)
-        await screen.findByText(review.raw_text)
+        expect((await screen.findByText('마이너스로 등록')).getAttribute('href')).toBe('/add?import=r1')
         expect(screen.queryByText('내역 등록')).toBeNull()
     })
 })

@@ -495,9 +495,9 @@ function HistoryContent() {
                                                 +{totalIncome.toLocaleString()}
                                             </span>
                                         )}
-                                        {total > 0 && (
+                                        {total !== 0 && (
                                             <span className="text-xs font-semibold text-red-500">
-                                                -{total.toLocaleString()}
+                                                {total < 0 ? '+' : '-'}{Math.abs(total).toLocaleString()}
                                             </span>
                                         )}
                                     </div>
@@ -606,11 +606,11 @@ function HistoryContent() {
                                 return calendarDays.map((day, idx) => (
                                     <div
                                         key={idx}
-                                        onClick={() => day.month === 'current' && day.spending > 0 && setSelectedDate(day.dateKey)}
+                                        onClick={() => day.month === 'current' && day.spending !== 0 && setSelectedDate(day.dateKey)}
                                         className={`
                                             aspect-square p-2 rounded-lg flex flex-col items-center justify-center
                                             ${day.month === 'current' ? 'bg-white' : 'bg-transparent'}
-                                            ${day.spending > 0 ? 'cursor-pointer hover:ring-2 ring-[#0047AB]' : ''}
+                                            ${day.spending !== 0 ? 'cursor-pointer hover:ring-2 ring-[#0047AB]' : ''}
                                             transition-all
                                         `}
                                     >
@@ -618,9 +618,9 @@ function HistoryContent() {
                                             }`}>
                                             {day.date}
                                         </div>
-                                        {day.spending > 0 && (
+                                        {day.spending !== 0 && (
                                             <div className="text-[10px] font-semibold text-red-500 mt-1">
-                                                -{day.spending.toLocaleString()}
+                                                {day.spending < 0 ? '+' : '-'}{Math.abs(day.spending).toLocaleString()}
                                             </div>
                                         )}
                                     </div>

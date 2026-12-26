@@ -27,7 +27,7 @@ export function MemberComparisonBar({ members, className }: MemberComparisonBarP
     const secondMember = members[1]
 
     // 지출이 0일 때 처리
-    if (totalSpending === 0) {
+    if (totalSpending <= 0) {
         return (
             <Card className={`bg-white rounded-3xl p-6 shadow-sm border-0 ${className || ''}`}>
                 <h2 className="text-base font-semibold text-gray-900 mb-6">멤버별 지출 비교</h2>
@@ -36,8 +36,8 @@ export function MemberComparisonBar({ members, className }: MemberComparisonBarP
         )
     }
 
-    const firstMemberPercentage = (firstMember.amount / totalSpending) * 100
-    const secondMemberPercentage = (secondMember.amount / totalSpending) * 100
+    const firstMemberPercentage = Math.min(Math.max((firstMember.amount / totalSpending) * 100, 0), 100)
+    const secondMemberPercentage = Math.min(Math.max((secondMember.amount / totalSpending) * 100, 0), 100)
 
     return (
         <Card className={`bg-white rounded-3xl p-6 shadow-sm border-0 ${className || ''}`}>

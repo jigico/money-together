@@ -99,6 +99,7 @@ export default function TransactionDetailPage() {
     const transactionId = params.id as string
 
     const [amount, setAmount] = useState("")
+    const [isCancel, setIsCancel] = useState(false) // 마이너스 금액인 결제 취소 내역
     const [transactionType, setTransactionType] = useState<TransactionType>('expense')
     const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null)
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
@@ -134,7 +135,8 @@ export default function TransactionDetailPage() {
 
                 if (transactionData) {
                     // 기존 데이터로 폼 미리 읽기
-                    setAmount(String(transactionData.amount))
+                    setAmount(String(Math.abs(transactionData.amount)))
+                    setIsCancel(transactionData.amount < 0)
                     setSelectedCategory(transactionData.category_id)
                     setPayee(transactionData.payee ?? '')
                     setDescription(transactionData.description ?? '')
@@ -208,7 +210,7 @@ export default function TransactionDetailPage() {
             }
 
             await updateTransaction(transactionId, {
-                amount: Number(amount),
+                amount: isCancel ? -Number(amount) : Number(amount),
                 category_id: selectedCategory,
                 member_id: selectedMemberId,
                 payee: payee,
@@ -312,6 +314,7 @@ export default function TransactionDetailPage() {
             <div className="py-4 flex-shrink-0">
                 <AmountInput
                     amount={amount}
+                    negative={isCancel}
                     onAmountChange={setAmount}
                     keypadVisible={keypadVisible}
                     onToggleKeypad={() => setKeypadVisible((v) => !v)}

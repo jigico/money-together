@@ -53,6 +53,10 @@ export function CategoryDonutChart({ data, year, month, className }: CategoryDon
         return { rows: top, total }
     }, [data])
 
+    // 취소만 있는 카테고리는 마이너스라 도넛과 비율에서 뺀다. 목록과 합계에는 들어간다
+    const slices = rows.filter((row) => row.value > 0)
+    const sliceTotal = slices.reduce((sum, row) => sum + row.value, 0)
+
     const detailHref = `/stats/categories?year=${year}&month=${month}`
 
     // 합산된 '기타'는 실제 카테고리가 아니므로 상세 화면으로, 그 외엔 해당 카테고리 내역으로
@@ -78,7 +82,7 @@ export function CategoryDonutChart({ data, year, month, className }: CategoryDon
                 <div className="w-full h-[200px] relative flex items-center justify-center">
                     <PieChart width={300} height={200}>
                         <Pie
-                            data={rows}
+                            data={slices}
                             cx={150}
                             cy={100}
                             innerRadius={60}
@@ -86,10 +90,10 @@ export function CategoryDonutChart({ data, year, month, className }: CategoryDon
                             paddingAngle={3}
                             dataKey="value"
                             stroke="none"
-                            onClick={(_, index) => router.push(hrefFor(rows[index]))}
+                            onClick={(_, index) => router.push(hrefFor(slices[index]))}
                             className="cursor-pointer focus:outline-none"
                         >
-                            {rows.map((entry, index) => (
+                            {slices.map((entry, index) => (
                                 <Cell key={`cell-${index}`} fill={entry.color} />
                             ))}
                         </Pie>
@@ -107,7 +111,7 @@ export function CategoryDonutChart({ data, year, month, className }: CategoryDon
                 {/* 금액 리스트 (내림차순) */}
                 <div className="w-full mt-2">
                     {rows.map((item) => {
-                        const percentage = total > 0 ? ((item.value / total) * 100).toFixed(1) : '0.0'
+                        const percentage = item.value > 0 ? ((item.value / sliceTotal) * 100).toFixed(1) : '0.0'
                         return (
                             <Link
                                 key={item.name}

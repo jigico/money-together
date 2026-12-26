@@ -11,7 +11,7 @@ import { getCategoryDetail, type CategoryDetailItem } from "@/lib/supabase/queri
 
 // 지출은 늘어나면 빨강(부정), 줄어들면 초록(긍정)
 function ChangeBadge({ amount, prevAmount }: { amount: number; prevAmount: number }) {
-    if (prevAmount === 0) {
+    if (prevAmount <= 0) {
         return (
             <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-600">
                 신규
@@ -64,6 +64,9 @@ function CategoryDetailContent() {
     }, [year, month])
 
     const total = useMemo(() => items.reduce((sum, i) => sum + i.amount, 0), [items])
+    // 취소만 있는 카테고리는 마이너스라 도넛과 비율에서 뺀다. 목록과 합계에는 들어간다
+    const slices = useMemo(() => items.filter((i) => i.amount > 0), [items])
+    const sliceTotal = slices.reduce((sum, i) => sum + i.amount, 0)
     const prevTotal = useMemo(() => items.reduce((sum, i) => sum + i.prevAmount, 0), [items])
 
     return (
@@ -101,16 +104,16 @@ function CategoryDetailContent() {
                             <div className="h-[200px] relative flex items-center justify-center">
                                 <PieChart width={300} height={200}>
                                     <Pie
-                                        data={items}
+                                        data={slices}
                                         cx={150}
                                         cy={100}
                                         innerRadius={60}
                                         outerRadius={85}
-                                        paddingAngle={items.length > 1 ? 3 : 0}
+                                        paddingAngle={slices.length > 1 ? 3 : 0}
                                         dataKey="amount"
                                         stroke="none"
                                     >
-                                        {items.map((entry, index) => (
+                                        {slices.map((entry, index) => (
                                             <Cell key={`cell-${index}`} fill={entry.color} />
                                         ))}
                                     </Pie>
@@ -140,7 +143,7 @@ function CategoryDetailContent() {
                                 <span className="text-xs text-gray-400">{items.length}개 · 전월 대비</span>
                             </div>
                             {items.map((item) => {
-                                const percentage = total > 0 ? ((item.amount / total) * 100).toFixed(1) : '0.0'
+                                const percentage = item.amount > 0 ? ((item.amount / sliceTotal) * 100).toFixed(1) : '0.0'
                                 return (
                                     <Link
                                         key={item.name}

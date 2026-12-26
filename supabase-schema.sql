@@ -1,5 +1,5 @@
 -- Money Together Supabase 데이터베이스 스키마 (Multi-Household Support)
--- 최종 업데이트: 2026-12-27 (migration 011까지 반영)
+-- 최종 업데이트: 2026-12-27 (migration 012까지 반영)
 
 -- 1. Groups 테이블 (부부/가구 그룹)
 CREATE TABLE IF NOT EXISTS groups (
@@ -282,7 +282,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- 카드 결제 문자·알림 자동 등록 (migration 009)
+-- 카드 결제 문자·알림 자동 등록 (migration 009, 012)
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 1. 구성원별 연결 토큰. 원문은 발급할 때만 보여주고 해시만 저장한다
 CREATE TABLE IF NOT EXISTS public.card_import_tokens (
@@ -378,7 +378,6 @@ DECLARE
   v_reason TEXT := 'unreadable';
   v_category_id UUID;
   v_transaction_id UUID;
-  v_import_ids UUID[];
 BEGIN
   UPDATE public.card_import_tokens t SET last_used_at = now()
   FROM public.members m
@@ -437,19 +436,25 @@ BEGIN
       RETURN 'duplicate';
     END IF;
 
-    -- 자동 등록한 뒤 금액을 고치지 않은 내역이 딱 하나일 때만 지운다
-    SELECT array_agg(i.id) INTO v_import_ids
-    FROM public.card_imports i JOIN public.transactions t ON t.id = i.transaction_id
-    WHERE i.member_id = v_member_id AND i.status = 'registered'
-      AND i.amount = p_amount AND i.payee = v_payee AND t.amount = p_amount
-      AND i.received_at > now() - INTERVAL '90 days';
+    -- 금액을 고치지 않은 자동 등록 내역 중 아직 취소되지 않은 것이 있으면 마이너스 내역을 추가한다
+    IF (SELECT count(*) FROM public.card_imports i JOIN public.transactions t ON t.id = i.transaction_id
+        WHERE i.member_id = v_member_id AND i.status = 'registered' AND i.amount = p_amount AND i.payee = v_payee
+          AND t.amount = p_amount AND i.received_at > now() - INTERVAL '90 days')
+       > (SELECT count(*) FROM public.card_imports
+          WHERE member_id = v_member_id AND status = 'canceled' AND amount = p_amount AND payee = v_payee
+            AND transaction_id IS NOT NULL AND received_at > now() - INTERVAL '90 days') THEN
+      SELECT t.category_id INTO v_category_id
+      FROM public.card_imports i JOIN public.transactions t ON t.id = i.transaction_id
+      WHERE i.member_id = v_member_id AND i.status = 'registered' AND i.amount = p_amount AND i.payee = v_payee
+        AND t.amount = p_amount
+      ORDER BY i.received_at DESC LIMIT 1;
 
-    IF cardinality(v_import_ids) = 1 THEN
-      DELETE FROM public.transactions
-      WHERE id = (SELECT transaction_id FROM public.card_imports WHERE id = v_import_ids[1]);
-      UPDATE public.card_imports
-      SET status = 'canceled', source = v_source, text_hash = v_hash, received_at = now()
-      WHERE id = v_import_ids[1];
+      INSERT INTO public.transactions (group_id, amount, category_id, member_id, payee, description, date, transaction_type)
+      VALUES (v_group_id, -p_amount, v_category_id, v_member_id, v_payee, '결제 취소', v_used_on, 'expense')
+      RETURNING id INTO v_transaction_id;
+
+      INSERT INTO public.card_imports (group_id, member_id, transaction_id, status, source, text_hash, amount, payee, used_on)
+      VALUES (v_group_id, v_member_id, v_transaction_id, 'canceled', v_source, v_hash, p_amount, v_payee, v_used_on);
       RETURN 'canceled';
     END IF;
   END IF;

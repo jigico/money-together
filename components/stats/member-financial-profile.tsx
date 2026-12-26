@@ -10,7 +10,7 @@ interface MemberFinancialProfileProps {
 
 function pct(value: number, base: number) {
     if (base <= 0) return 0
-    return Math.min((value / base) * 100, 100)
+    return Math.min(Math.max((value / base) * 100, 0), 100)
 }
 
 export function MemberFinancialProfile({ members, className }: MemberFinancialProfileProps) {

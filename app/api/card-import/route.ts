@@ -11,7 +11,7 @@ const MAX_TEXT = 1_000
 const RESULTS: Record<string, [status: number, message: string]> = {
     connected: [200, '연결됐어요. 문자 없이 보낸 시험이라 지출은 등록하지 않았어요'],
     registered: [200, '지출로 등록했어요'],
-    canceled: [200, '취소된 결제를 지웠어요'],
+    canceled: [200, '취소 금액을 마이너스로 등록했어요'],
     duplicate: [200, '이미 처리한 결제예요'],
     review: [200, '가계부에서 확인이 필요해요'],
     ignored: [200, '결제 내용이 아니라서 넘어갔어요'],

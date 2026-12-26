@@ -57,7 +57,7 @@ export function TransactionList({ transactions, className }: TransactionListProp
                                     </div>
                                 </div>
                                 <p className="text-base font-bold text-gray-900">
-                                    -₩{transaction.amount.toLocaleString()}
+                                    {transaction.amount < 0 ? '+' : '-'}₩{Math.abs(transaction.amount).toLocaleString()}
                                 </p>
                             </Link>
                         ))}

@@ -441,9 +441,9 @@ export async function getCategoryDetail(year: number, month: number): Promise<Ca
         }
     })
 
-    // 이번 달 지출이 있는 카테고리만, 금액 내림차순
+    // 이번 달 지출이 있는 카테고리만, 금액 내림차순 (취소만 있으면 마이너스로 보여 합계와 맞춘다)
     return Array.from(map.values())
-        .filter((c) => c.amount > 0)
+        .filter((c) => c.amount !== 0)
         .sort((a, b) => b.amount - a.amount)
 }
 

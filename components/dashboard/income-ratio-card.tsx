@@ -16,7 +16,7 @@ const TYPES = [
 export function IncomeRatioCard({ income, expense, savings, investment }: IncomeRatioCardProps) {
     const noIncome = income === 0
 
-    const pct = (val: number) => noIncome || income === 0 ? 0 : Math.round((val / income) * 100)
+    const pct = (val: number) => noIncome || income === 0 ? 0 : Math.max(Math.round((val / income) * 100), 0)
 
     const expensePct = pct(expense)
     const savingsPct = pct(savings)
