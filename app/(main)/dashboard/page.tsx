@@ -49,8 +49,8 @@ export default function MoneyTogetherDashboard() {
                 const today = `${year}-${pad(month)}-${pad(now.getDate())}`
 
                 // 데이터 가져오기 (통합 쿼리: 4개 → 2개로 감소))
-                const [allTransactions, thisSummary, lastSummary, todaySummary, membersData, budgetAmount] = await Promise.all([
-                    getTransactions(),
+                const [recentTransactions, thisSummary, lastSummary, todaySummary, membersData, budgetAmount] = await Promise.all([
+                    getTransactions(undefined, undefined, 5),
                     getDashboardSummary(startOfMonth, endOfMonth),
                     getDashboardSummary(startOfLastMonth, endOfLastMonth),
                     getDashboardSummary(today, today),
@@ -58,7 +58,7 @@ export default function MoneyTogetherDashboard() {
                     getBudget(year, month),
                 ])
 
-                setTransactions(allTransactions.slice(0, 5))
+                setTransactions(recentTransactions)
                 setTotalSpent(thisSummary.expense)
                 setTodaySpent(todaySummary.expense)
                 setMembers(membersData)

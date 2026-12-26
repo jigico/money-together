@@ -18,30 +18,21 @@ export async function getBudget(year: number, month: number): Promise<number> {
     const groupId = await getCurrentGroupId()
     if (!groupId) return DEFAULT_BUDGET
 
-    // 이번 달 예산 조회 (행이 없어도 정상이므로 maybeSingle 사용 → 406 방지)
-    const { data: current } = await supabase
-        .from('budgets')
-        .select('amount')
-        .eq('group_id', groupId)
-        .eq('year', year)
-        .eq('month', month)
-        .maybeSingle() as { data: { amount: number } | null }
-
-    if (current) return current.amount
-
-    // 전월 예산 조회
     const prevMonth = month === 1 ? 12 : month - 1
     const prevYear = month === 1 ? year - 1 : year
 
-    const { data: prev } = await supabase
+    // 두 달을 한 번에 조회해 최신 것을 쓴다 (행이 없어도 정상이므로 maybeSingle 사용 → 406 방지)
+    const { data } = await supabase
         .from('budgets')
         .select('amount')
         .eq('group_id', groupId)
-        .eq('year', prevYear)
-        .eq('month', prevMonth)
+        .or(`and(year.eq.${year},month.eq.${month}),and(year.eq.${prevYear},month.eq.${prevMonth})`)
+        .order('year', { ascending: false })
+        .order('month', { ascending: false })
+        .limit(1)
         .maybeSingle() as { data: { amount: number } | null }
 
-    return prev ? prev.amount : DEFAULT_BUDGET
+    return data ? data.amount : DEFAULT_BUDGET
 }
 
 // 예산 생성 또는 수정 (upsert)

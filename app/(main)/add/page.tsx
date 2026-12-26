@@ -136,17 +136,19 @@ export default function AddPage() {
     useEffect(() => {
         async function fetchData() {
             try {
-                const [categoriesData, membersData, templatesData] = await Promise.all([
+                const importId = new URLSearchParams(window.location.search).get('import')
+                const [categoriesData, membersData, templatesData, myMemberId, reviews] = await Promise.all([
                     getCategories(),
                     getMembers(),
                     getFrequentTransactions(),
+                    getCurrentUserMemberId(),
+                    importId ? getCardImportReviews() : [],
                 ])
                 setCategories(categoriesData)
                 setMembers(membersData)
                 setFrequentTemplates(templatesData)
 
-                const importId = new URLSearchParams(window.location.search).get('import')
-                const review = importId ? (await getCardImportReviews()).find((r) => r.id === importId) : undefined
+                const review = reviews.find((r) => r.id === importId)
                 if (review) {
                     setCardImport(review)
                     if (review.amount) setAmount(String(review.amount))
@@ -156,7 +158,6 @@ export default function AddPage() {
                 }
 
                 // 로그인한 사용자를 기본 선택
-                const myMemberId = await getCurrentUserMemberId()
                 setCurrentUserMemberId(myMemberId)
                 if (myMemberId) {
                     setSelectedMemberId(myMemberId)

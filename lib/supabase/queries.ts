@@ -5,7 +5,7 @@ import { getCurrentGroupId } from './helpers'
 import { FREQUENT_LIMIT } from '@/lib/constants'
 
 // 거래 내역 가져오기 (그룹 필터링 포함)
-export async function getTransactions(startDate?: string, endDate?: string) {
+export async function getTransactions(startDate?: string, endDate?: string, limit?: number) {
     const groupId = await getCurrentGroupId()
     if (!groupId) {
         console.error('No group ID found')
@@ -28,6 +28,9 @@ export async function getTransactions(startDate?: string, endDate?: string) {
     }
     if (endDate) {
         query = query.lte('date', endDate)
+    }
+    if (limit) {
+        query = query.limit(limit)
     }
 
     const { data, error } = await query
@@ -236,29 +239,27 @@ export async function getStatsDashboardData(
     const groupId = await getCurrentGroupId()
     if (!groupId) return empty
 
-    // 1. Members 단일 조회
-    const { data: members, error: membersError } = await supabase
-        .from('members')
-        .select('*')
-        .eq('group_id', groupId)
+    // 1~2. Members와 Transactions (이번 달 전체) 동시 조회
+    const [{ data: members, error: membersError }, { data: transactions, error: txError }] = await Promise.all([
+        supabase
+            .from('members')
+            .select('*')
+            .eq('group_id', groupId),
+        supabase
+            .from('transactions')
+            .select(`
+                amount,
+                transaction_type,
+                member_id,
+                category:categories(name, color)
+            `)
+            .eq('group_id', groupId)
+            .gte('date', startDate)
+            .lte('date', endDate),
+    ])
 
-    if (membersError || !members) return empty
+    if (membersError || !members || txError || !transactions) return empty
     const typedMembers = members as Member[]
-
-    // 2. Transactions (이번 달 전체) 단일 조회
-    const { data: transactions, error: txError } = await supabase
-        .from('transactions')
-        .select(`
-            amount,
-            transaction_type,
-            member_id,
-            category:categories(name, color)
-        `)
-        .eq('group_id', groupId)
-        .gte('date', startDate)
-        .lte('date', endDate)
-
-    if (txError || !transactions) return empty
 
     // ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
     // 3. 메모리 상에서 데이터 집계 (Reducer)

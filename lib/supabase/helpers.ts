@@ -1,98 +1,62 @@
 import { supabase } from './client'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Promise in-flight 캐싱 전략
-//
-// 문제: Promise.all()로 여러 쿼리가 동시에 실행될 때, 모듈 레벨 변수(null)를
-//       각자 확인하고 동시에 API 요청을 발사하는 race condition이 발생한다.
-//
-// 해결: Promise 자체를 캐시한다. 첫 번째 호출이 Promise를 생성하고,
-//       이후 동시 호출은 동일한 Promise를 공유하므로 API 요청이 1번만 나간다.
-// ─────────────────────────────────────────────────────────────────────────────
+interface CurrentMember {
+    id: string
+    group_id: string
+}
 
-// groupId in-flight Promise 캐시
-let groupIdPromise: Promise<string | null> | null = null
+// Promise 자체를 캐시해, 동시에 호출돼도 요청을 한 번만 보낸다
+let currentMemberPromise: Promise<CurrentMember | null> | null = null
 
-async function fetchGroupId(): Promise<string | null> {
+async function fetchCurrentMember(): Promise<CurrentMember | null> {
     try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
+        // 기기에 저장된 세션을 읽는다. 이 ID는 조회 조건으로만 쓰고, 권한은 RLS가 확인한다
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session) {
             console.error('No authenticated user found')
             return null
         }
 
         const { data, error } = await supabase
             .from('members')
-            .select('group_id')
-            .eq('user_id', user.id)
-            .maybeSingle() as { data: { group_id: string } | null, error: any }
+            .select('id, group_id')
+            .eq('user_id', session.user.id)
+            .maybeSingle() as { data: CurrentMember | null, error: any }
 
         if (error || !data) {
-            console.error('Error fetching user group:', error)
-            // 실패 시 Promise 캐시를 초기화해서 재시도 허용
-            groupIdPromise = null
+            console.error('Error fetching current member:', error)
             return null
         }
 
-        return data.group_id
+        return data
     } catch (error) {
-        console.error('Error in getCurrentGroupId:', error)
-        groupIdPromise = null
+        console.error('Error in fetchCurrentMember:', error)
         return null
     }
 }
 
-// 현재 그룹 ID 가져오기 — Promise 캐시로 race condition 방지
-export function getCurrentGroupId(): Promise<string | null> {
-    if (!groupIdPromise) {
-        groupIdPromise = fetchGroupId()
+function getCurrentMember(): Promise<CurrentMember | null> {
+    if (!currentMemberPromise) {
+        currentMemberPromise = fetchCurrentMember().then((member) => {
+            // 실패한 결과는 캐시하지 않아 다음 호출에서 다시 시도한다
+            if (!member) currentMemberPromise = null
+            return member
+        })
     }
-    return groupIdPromise
+    return currentMemberPromise
+}
+
+// 현재 그룹 ID 가져오기
+export async function getCurrentGroupId(): Promise<string | null> {
+    return (await getCurrentMember())?.group_id ?? null
+}
+
+// 현재 로그인한 사용자의 멤버 ID 가져오기
+export async function getCurrentUserMemberId(): Promise<string | null> {
+    return (await getCurrentMember())?.id ?? null
 }
 
 // 캐시 초기화 (로그아웃 시 등)
 export function clearGroupCache() {
-    groupIdPromise = null
-    memberIdPromise = null
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-// memberId in-flight Promise 캐시
-let memberIdPromise: Promise<string | null> | null = null
-
-async function fetchMemberId(): Promise<string | null> {
-    try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
-            console.error('No authenticated user found')
-            return null
-        }
-
-        const { data, error } = await supabase
-            .from('members')
-            .select('id')
-            .eq('user_id', user.id)
-            .maybeSingle() as { data: { id: string } | null, error: any }
-
-        if (error || !data) {
-            console.error('Error fetching user member:', error)
-            memberIdPromise = null
-            return null
-        }
-
-        return data.id
-    } catch (error) {
-        console.error('Error in getCurrentUserMemberId:', error)
-        memberIdPromise = null
-        return null
-    }
-}
-
-// 현재 로그인한 사용자의 멤버 ID 가져오기 — Promise 캐시로 중복 요청 방지
-export function getCurrentUserMemberId(): Promise<string | null> {
-    if (!memberIdPromise) {
-        memberIdPromise = fetchMemberId()
-    }
-    return memberIdPromise
+    currentMemberPromise = null
 }

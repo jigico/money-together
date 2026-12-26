@@ -61,8 +61,9 @@ export default function ProfilePage() {
     useEffect(() => {
         async function loadProfileData() {
             try {
-                // Get verified user (getUser()는 서버에서 JWT를 검증)
-                const { data: { user } } = await supabase.auth.getUser()
+                // 표시용 정보라 기기에 저장된 세션에서 읽는다
+                const { data: { session } } = await supabase.auth.getSession()
+                const user = session?.user
                 if (!user) {
                     router.push('/login')
                     return
@@ -72,24 +73,25 @@ export default function ProfilePage() {
                 // user_metadata는 비어있을 수 있으므로 임시 폴백만 사용
                 setUserNickname(user.user_metadata?.nickname || "")
 
-                // Get group info
-                const groupInfo = await getCurrentGroupInfo()
+                const now = new Date()
+                const [groupInfo, membersData, budget] = await Promise.all([
+                    getCurrentGroupInfo(),
+                    getMembers(),
+                    getBudget(now.getFullYear(), now.getMonth() + 1),
+                ])
+
                 if (groupInfo) {
                     setGroupName(groupInfo.name)
                     setInviteCode(groupInfo.invite_code || "")
                 }
 
-                // Get members — 현재 사용자의 멤버 이름을 members 테이블에서 직접 읽기
-                const membersData = await getMembers()
+                // 현재 사용자의 멤버 이름을 members 테이블에서 직접 읽기
                 setMembers(membersData)
                 const myMember = membersData.find(m => m.user_id === user.id)
                 if (myMember) {
                     setUserNickname(myMember.name)
                 }
 
-                // Get budget
-                const now = new Date()
-                const budget = await getBudget(now.getFullYear(), now.getMonth() + 1)
                 setCurrentBudget(budget)
                 setBudgetInput(String(budget))
 
