@@ -27,6 +27,7 @@ import Link from "next/link"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { InstallGuide } from "@/components/profile/install-guide"
 import { supabase } from "@/lib/supabase/client"
 import { getCurrentGroupInfo } from "@/lib/supabase/group-info"
 import { getMembers } from "@/lib/supabase/queries"
@@ -358,6 +359,8 @@ export default function ProfilePage() {
                     </Card>
                 </div>
 
+                <InstallGuide />
+
                 {/* 계정 */}
                 <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-3 px-2">계정</h3>
@@ -524,7 +527,7 @@ export default function ProfilePage() {
             )}
 
             {/* Bottom Navigation */}
-            <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-gray-200 px-6">
+            <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-gray-200 px-6 pb-safe">
                 <div className="flex items-center justify-around h-20">
                     <Link href="/" className="flex flex-col items-center gap-1 group">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center group-active:scale-95 transition-transform">

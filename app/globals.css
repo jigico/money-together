@@ -36,5 +36,13 @@
     body {
         @apply bg-background text-foreground;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        /* 홈 막대 높이만큼 늘어난 하단 메뉴에 본문이 가리지 않게 한다 */
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+@layer utilities {
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom);
     }
 }
