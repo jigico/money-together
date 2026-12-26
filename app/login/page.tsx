@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { signIn, signUp } from "@/lib/supabase/auth"
 import { supabase } from "@/lib/supabase/client"
+import { getSafeRedirect } from "@/lib/url-safety"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,18 +35,6 @@ function LoginContent() {
     const [resendLoading, setResendLoading] = useState(false)
     const [resendSuccess, setResendSuccess] = useState(false)
     const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
-
-    const getSuccessRedirect = () => {
-        if (redirectTo) {
-            // 오픈 리다이렉트 방지: 상대 경로만 허용
-            if (redirectTo.startsWith('/') && !redirectTo.startsWith('//')) {
-                return redirectTo
-            }
-            // 외부 URL이면 무시
-            return null
-        }
-        return null // 미들웨어가 그룹 여부 판단 후 리다이렉트
-    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -92,7 +81,7 @@ function LoginContent() {
                 }
 
                 // 로그인 성공 → replace로 이동 (히스토리에 로그인 페이지를 남기지 않음)
-                const dest = getSuccessRedirect()
+                const dest = getSafeRedirect(redirectTo, window.location.origin)
                 window.location.replace(dest || '/dashboard')
             }
         } catch (err) {
