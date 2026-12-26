@@ -14,59 +14,28 @@ export interface GroupResult {
  * @param memberName 멤버 이름 (닉네임)
  */
 export async function createGroup(
-    userId: string,
+    _userId: string,
     groupName: string,
     memberName: string
 ): Promise<GroupResult> {
     try {
+        // 그룹 생성과 관리자 등록을 서버 측 SECURITY DEFINER RPC로 원자적 처리.
+        // (groups는 멤버만 조회할 수 있어 INSERT 직후 클라이언트가 되읽을 수 없음)
+        const { data, error } = await (supabase as any).rpc('create_group', {
+            p_group_name: groupName,
+            p_member_name: memberName,
+        })
 
-        // 1. 그룹 생성 (invite_code는 트리거로 자동 생성)
-        const { data, error: groupError } = await supabase
-            .from('groups')
-            // @ts-ignore
-            .insert({ name: groupName } as any)
-            .select('id, invite_code')
-            .single()
+        const group = Array.isArray(data) ? data[0] : data
 
-        const group = data as { id: string; invite_code: string } | null
-
-        if (groupError || !group) {
-            return {
-                success: false,
-                error: groupError?.message || '그룹 생성에 실패했습니다.',
-            }
-        }
-
-        // 2. 사용자를 그룹의 관리자로 등록
-        const memberData = {
-            group_id: group.id,
-            user_id: userId,
-            name: memberName,
-            role: 'admin',
-            avatar: '👤',
-            color: '#3B82F6',
-            bg_color: '#3B82F6',
-        }
-
-        const { error: memberError } = await supabase
-            .from('members')
-            // @ts-ignore
-            .insert(memberData as any)
-
-        if (memberError) {
-            // 멤버 등록 실패 시 그룹도 삭제 (롤백)
-            console.error('[createGroup] Member insert failed, rolling back group')
-            await supabase.from('groups').delete().eq('id', group.id)
-
-            return {
-                success: false,
-                error: '관리자 등록에 실패했습니다. ' + (memberError.message || ''),
-            }
+        if (error || !group) {
+            console.error('[createGroup] RPC error:', error)
+            return { success: false, error: '그룹 생성에 실패했습니다.' }
         }
 
         return {
             success: true,
-            groupId: group.id,
+            groupId: group.group_id,
             inviteCode: group.invite_code,
         }
     } catch (error) {
