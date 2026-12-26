@@ -121,7 +121,7 @@ export default function InvitePage() {
         <div className="min-h-screen bg-[#F5F5F7] pb-24">
             <div className="bg-white px-5 py-6 shadow-sm">
                 <div className="flex items-center gap-3">
-                    <Link href="/" className="p-2 -ml-2 hover:bg-gray-100 rounded-full">
+                    <Link href="/dashboard" className="p-2 -ml-2 hover:bg-gray-100 rounded-full">
                         <ArrowLeft className="w-6 h-6 text-gray-700" />
                     </Link>
                     <h1 className="text-xl font-semibold text-gray-900">그룹 초대</h1>

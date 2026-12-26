@@ -281,7 +281,7 @@ export default function AddPage() {
             {/* Header */}
             <header className="flex items-center justify-between px-4 pt-2 pb-2">
                 <Link
-                    href="/"
+                    href="/dashboard"
                     className="w-10 h-10 flex items-center justify-center rounded-full bg-white/80 backdrop-blur-sm shadow-sm active:scale-95 transition-transform"
                 >
                     <ChevronLeft className="w-5 h-5 text-gray-900" />

@@ -539,7 +539,7 @@ export default function ProfilePage() {
             {/* Bottom Navigation */}
             <div className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-gray-200 px-6 pb-safe">
                 <div className="flex items-center justify-around h-20">
-                    <Link href="/" className="flex flex-col items-center gap-1 group">
+                    <Link href="/dashboard" className="flex flex-col items-center gap-1 group">
                         <div className="w-10 h-10 rounded-xl flex items-center justify-center group-active:scale-95 transition-transform">
                             <Home className="w-5 h-5 text-gray-400" />
                         </div>
