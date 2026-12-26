@@ -15,7 +15,7 @@ describe('POST /api/card-import', () => {
     it.each([
         ['JSON 아님', 'x', 400],
         ['null', 'null', 400],
-        ['내용 없음', { token }, 400],
+        ['글자가 아닌 내용', { token, text: 1 }, 400],
         ['너무 긴 내용', { token, text: '가'.repeat(1001) }, 400],
         ['너무 큰 본문', 'x'.repeat(8001), 400],
         ['토큰 형식 오류', { token: 'abc', text }, 401],
@@ -28,6 +28,12 @@ describe('POST /api/card-import', () => {
         const response = await send({ token, text: '인증번호 123456' })
         expect(await response.json()).toMatchObject({ result: 'ignored' })
         expect(rpc).not.toHaveBeenCalled()
+    })
+
+    it.each([{ token }, { token, text: '' }, { token, text: ' \n' }])('내용이 비어 있으면 연결 확인으로 처리한다: %j', async (body) => {
+        rpc.mockResolvedValue({ data: 'connected', error: null })
+        expect(await (await send(body)).json()).toMatchObject({ result: 'connected' })
+        expect(rpc).toHaveBeenCalledWith('import_card_message', expect.objectContaining({ p_kind: 'ping' }))
     })
 
     it('해석한 결제를 전달하고 결과를 돌려준다', async () => {

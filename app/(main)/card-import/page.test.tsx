@@ -26,9 +26,28 @@ describe('카드 결제 자동 등록 화면', () => {
         expect(window.confirm).not.toHaveBeenCalled()
     })
 
+    it('발급했지만 아직 연결 전이면 묻지 않고 다시 발급한다', async () => {
+        window.confirm = jest.fn()
+        mocked.getCardImportConnection.mockResolvedValue({ last_used_at: null })
+        mocked.issueCardImportToken.mockResolvedValue('mt_again')
+        render(<CardImportPage />)
+        fireEvent.click(await screen.findByText('토큰 다시 발급'))
+        expect(await screen.findByText('mt_again')).toBeTruthy()
+        expect(window.confirm).not.toHaveBeenCalled()
+    })
+
+    it('앱으로 돌아오면 연결 상태를 새로 읽는다', async () => {
+        mocked.getCardImportConnection.mockResolvedValueOnce({ last_used_at: null })
+        mocked.getCardImportConnection.mockResolvedValue({ last_used_at: '2026-12-26T05:30:00Z' })
+        render(<CardImportPage />)
+        await screen.findByText(/첫 연결을 기다리고/)
+        fireEvent(document, new Event('visibilitychange'))
+        expect(await screen.findByText(/마지막 수신/)).toBeTruthy()
+    })
+
     it('이미 연결했으면 확인을 받고, 취소하면 발급하지 않는다', async () => {
         window.confirm = jest.fn(() => false)
-        mocked.getCardImportConnection.mockResolvedValue({ last_used_at: null })
+        mocked.getCardImportConnection.mockResolvedValue({ last_used_at: '2026-12-26T05:30:00Z' })
         render(<CardImportPage />)
         fireEvent.click(await screen.findByText('토큰 다시 발급'))
         expect(mocked.issueCardImportToken).not.toHaveBeenCalled()

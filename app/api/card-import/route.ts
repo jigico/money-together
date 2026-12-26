@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
-import { parseCardMessage } from '@/lib/card-message'
+import { parseCardMessage, PING_TEXT } from '@/lib/card-message'
 
 // 휴대폰(단축어·Android 앱)이 로그인 없이 호출한다. 권한은 본문의 토큰으로만 확인한다.
 // 요청 본문에 결제 내용과 토큰이 있으므로 로그에 남기지 않는다.
@@ -35,11 +35,12 @@ export async function POST(request: Request) {
     } catch {
         return reply('invalid_request')
     }
-    const { token, source, text } = input ?? {}
+    const { token, source, text = '' } = input ?? {}
     if (typeof token !== 'string' || typeof text !== 'string' || text.length > MAX_TEXT) return reply('invalid_request')
     if (!/^mt_[0-9a-f]{64}$/.test(token.trim())) return reply('invalid_token')
 
-    const parsed = parseCardMessage(text)
+    // 단축어 편집 화면에서 실행 버튼으로 시험하면 문자 없이 빈 내용이 온다
+    const parsed = parseCardMessage(text.trim() || PING_TEXT)
     if (parsed.kind === 'ignore') return reply('ignored')
     const payment = 'amount' in parsed ? parsed : null
 

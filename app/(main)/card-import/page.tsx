@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Check, ChevronLeft, Copy, KeyRound } from "lucide-react"
+import { ChevronLeft, KeyRound } from "lucide-react"
+import { IphoneGuide } from "@/components/card-import/iphone-guide"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -19,35 +20,6 @@ const REASON_LABEL: Record<CardImportReview['reason'], string> = {
     cancel: '취소된 결제예요. 등록한 내역이 있으면 직접 지워 주세요',
 }
 
-function CopyRow({ label, value }: { label: string; value: string }) {
-    const [copied, setCopied] = useState(false)
-    const copy = async () => {
-        try {
-            await navigator.clipboard.writeText(value)
-            setCopied(true)
-            setTimeout(() => setCopied(false), 2000)
-        } catch {
-            alert('복사하지 못했습니다. 길게 눌러 직접 복사해 주세요.')
-        }
-    }
-    return (
-        <div className="flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
-            <div className="min-w-0 flex-1">
-                <p className="text-xs text-gray-500">{label}</p>
-                <p className="break-all text-sm font-medium text-gray-900">{value}</p>
-            </div>
-            <button
-                type="button"
-                onClick={copy}
-                aria-label={`${label} 복사`}
-                className="w-10 h-10 flex-shrink-0 rounded-xl bg-white shadow-sm flex items-center justify-center active:scale-95 transition-transform"
-            >
-                {copied ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4 text-gray-600" />}
-            </button>
-        </div>
-    )
-}
-
 export default function CardImportPage() {
     const [loading, setLoading] = useState(true)
     const [connection, setConnection] = useState<{ last_used_at: string | null } | null>(null)
@@ -61,10 +33,17 @@ export default function CardImportPage() {
             setReviews(reviewsData)
             setLoading(false)
         })
+
+        // 단축어 앱에서 시험하고 돌아오면 연결 상태를 새로 읽는다
+        const refresh = () => {
+            if (document.visibilityState === 'visible') getCardImportConnection().then((data) => data && setConnection(data))
+        }
+        document.addEventListener('visibilitychange', refresh)
+        return () => document.removeEventListener('visibilitychange', refresh)
     }, [])
 
     const handleIssue = async () => {
-        if (connection && !confirm('다시 발급하면 지금 연결된 휴대폰은 새 토큰을 넣을 때까지 등록이 멈춥니다. 계속할까요?')) return
+        if (connection?.last_used_at && !confirm('다시 발급하면 지금 연결된 휴대폰은 새 토큰을 넣을 때까지 등록이 멈춥니다. 계속할까요?')) return
         setIssuing(true)
         const issued = await issueCardImportToken()
         setIssuing(false)
@@ -148,17 +127,16 @@ export default function CardImportPage() {
                     )}
 
                     <section>
-                        <h2 className="text-sm font-semibold text-gray-500 mb-3 px-2">내 휴대폰 연결</h2>
+                        <h2 className="text-sm font-semibold text-gray-500 mb-3 px-2">1단계. 토큰 발급</h2>
                         <Card className="bg-white rounded-2xl p-5 shadow-sm border-0 space-y-3">
-                            <p className="text-sm text-gray-700">{status}</p>
+                            <p className="text-sm text-gray-700">
+                                토큰은 내 휴대폰이 보낸 것인지 확인하는 비밀번호예요. 다른 사람에게 보내지 마세요.
+                            </p>
+                            <p className="text-sm font-semibold text-gray-900">{status}</p>
                             {token && (
-                                <>
-                                    <CopyRow label="받는 주소" value={`${window.location.origin}/api/card-import`} />
-                                    <CopyRow label="내 토큰" value={token} />
-                                    <p className="text-xs text-gray-500">
-                                        토큰은 지금만 볼 수 있어요. 다른 사람에게 보내지 마세요.
-                                    </p>
-                                </>
+                                <p className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">
+                                    토큰을 발급했어요. 이 화면을 닫지 말고 아래 순서대로 따라 하세요. 토큰은 3단계에서 복사해요.
+                                </p>
                             )}
                             <button
                                 type="button"
@@ -172,18 +150,7 @@ export default function CardImportPage() {
                         </Card>
                     </section>
 
-                    <section>
-                        <h2 className="text-sm font-semibold text-gray-500 mb-3 px-2">아이폰 단축어 설정</h2>
-                        <Card className="bg-white rounded-2xl p-5 shadow-sm border-0">
-                            <ol className="list-decimal space-y-2 pl-5 text-sm text-gray-700">
-                                <li>단축어 앱에서 자동화를 새로 만들고 조건을 고르세요. 문자는 &lsquo;메시지&rsquo;, 카드 앱 알림은 &lsquo;앱 알림&rsquo;(iOS 27 이상)이에요.</li>
-                                <li>앱 알림은 카드 앱만 고르세요. 문자는 내용에 &lsquo;승인&rsquo;이 있을 때로 하고, KB국민카드처럼 &lsquo;승인&rsquo;이 없으면 &lsquo;누적&rsquo;으로 하세요.</li>
-                                <li>&lsquo;즉시 실행&rsquo;을 켜서 묻지 않고 실행되게 하세요.</li>
-                                <li>&lsquo;URL 콘텐츠 가져오기&rsquo; 동작에 받는 주소를 넣고, 방법은 POST, 본문은 JSON으로 고르세요.</li>
-                                <li>본문에 텍스트 항목 3개를 추가하세요. <b>token</b>은 내 토큰, <b>source</b>는 카드 앱 이름이나 &lsquo;문자&rsquo;, <b>text</b>는 받은 내용이에요. 앱 알림은 제목과 본문을 모두 넣으세요.</li>
-                            </ol>
-                        </Card>
-                    </section>
+                    <IphoneGuide token={token} />
                 </div>
             )}
         </div>
