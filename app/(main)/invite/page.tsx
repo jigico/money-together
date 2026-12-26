@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { getCurrentGroupInfo } from "@/lib/supabase/group-info"
-import { Copy, Check, Share2, ArrowLeft, QrCode } from "lucide-react"
+import { getCurrentGroupInfo, regenerateInviteCode } from "@/lib/supabase/group-info"
+import { Copy, Check, Share2, ArrowLeft, QrCode, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { QRCodeSVG } from "qrcode.react"
 
@@ -13,6 +13,7 @@ export default function InvitePage() {
     const [copied, setCopied] = useState(false)
     const [loading, setLoading] = useState(true)
     const [showQR, setShowQR] = useState(false)
+    const [reissuing, setReissuing] = useState(false)
 
     useEffect(() => {
         async function fetchGroupInfo() {
@@ -55,6 +56,20 @@ export default function InvitePage() {
         }
     }
 
+    const reissueInviteCode = async () => {
+        if (!groupInfo || !confirm('새 초대 코드를 만들까요? 기존 코드와 QR 코드는 바로 사용할 수 없게 됩니다.')) return
+
+        setReissuing(true)
+        const invite_code = await regenerateInviteCode()
+        setReissuing(false)
+
+        if (invite_code) {
+            setGroupInfo({ ...groupInfo, invite_code })
+        } else {
+            alert('초대 코드 재발급에 실패했습니다. 다시 시도해주세요.')
+        }
+    }
+
     if (loading) {
         return (
             <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
@@ -87,8 +102,8 @@ export default function InvitePage() {
 
                     <p className="text-sm text-gray-500 mb-3">초대 코드</p>
                     <div className="flex items-center gap-3">
-                        <div className="flex-1 bg-gray-50 rounded-xl px-6 py-4 border-2 border-dashed border-gray-300">
-                            <p className="text-3xl font-bold text-center tracking-widest text-blue-600 font-mono">
+                        <div className="flex-1 bg-gray-50 rounded-xl px-3 py-4 border-2 border-dashed border-gray-300">
+                            <p className="text-2xl font-bold text-center tracking-wider text-blue-600 font-mono">
                                 {groupInfo.invite_code}
                             </p>
                         </div>
@@ -126,6 +141,15 @@ export default function InvitePage() {
                     >
                         <Share2 className="w-5 h-5" />
                         초대 메시지 공유
+                    </button>
+
+                    <button
+                        onClick={reissueInviteCode}
+                        disabled={reissuing}
+                        className="w-full flex items-center justify-center gap-2 px-4 py-3 mt-1 text-sm text-gray-500 font-medium hover:text-gray-700 transition-colors disabled:opacity-50"
+                    >
+                        <RefreshCw className="w-4 h-4" />
+                        {reissuing ? '재발급 중...' : '초대 코드 재발급'}
                     </button>
 
                     {/* QR Code Modal */}

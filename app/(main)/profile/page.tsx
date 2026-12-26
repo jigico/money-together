@@ -249,7 +249,7 @@ export default function ProfilePage() {
                         <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 mb-3">
                             <p className="text-xs text-gray-500 mb-2 font-medium">초대 코드</p>
                             <div className="flex items-center justify-between">
-                                <span className="text-2xl font-bold text-gray-900 tracking-wider font-mono">{inviteCode}</span>
+                                <span className="text-lg font-bold text-gray-900 tracking-wider font-mono">{inviteCode}</span>
                                 <button
                                     onClick={handleCopyCode}
                                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 text-white text-sm font-medium active:scale-95 transition-transform"

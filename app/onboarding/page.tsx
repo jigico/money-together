@@ -214,13 +214,13 @@ function OnboardingContent() {
                                     type="text"
                                     value={inviteCode}
                                     onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                                    placeholder="ABC123"
+                                    placeholder="초대 코드"
                                     required
-                                    maxLength={6}
+                                    maxLength={12}
                                     className="mt-1 h-12 rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500 text-center text-lg font-mono tracking-wider uppercase"
                                 />
                                 <p className="text-xs text-gray-500 mt-2">
-                                    그룹 관리자로부터 받은 6자리 코드를 입력하세요
+                                    그룹 멤버에게 받은 초대 코드를 입력하세요
                                 </p>
                             </div>
 

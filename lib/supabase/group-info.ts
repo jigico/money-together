@@ -21,3 +21,15 @@ export async function getCurrentGroupInfo() {
 
     return data as { id: string; name: string; invite_code: string | null; created_at: string } | null
 }
+
+// 초대 코드 재발급. 이전 코드는 즉시 무효가 된다. 실패하면 null
+export async function regenerateInviteCode(): Promise<string | null> {
+    const { data, error } = await (supabase as any).rpc('regenerate_invite_code')
+
+    if (error) {
+        console.error('Error regenerating invite code:', error)
+        return null
+    }
+
+    return data
+}

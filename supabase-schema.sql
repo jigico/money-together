@@ -1,28 +1,13 @@
 -- Money Together Supabase 데이터베이스 스키마 (Multi-Household Support)
--- 최종 업데이트: 2026-12-23 (migration 007까지 반영)
+-- 최종 업데이트: 2026-12-26 (migration 008까지 반영)
 
 -- 1. Groups 테이블 (부부/가구 그룹)
 CREATE TABLE IF NOT EXISTS groups (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name TEXT NOT NULL,
-  invite_code TEXT UNIQUE,
+  invite_code TEXT UNIQUE DEFAULT upper(left(replace(gen_random_uuid()::text, '-', ''), 12)),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
-
--- 초대 코드 자동 생성 트리거
-CREATE OR REPLACE FUNCTION generate_invite_code()
-RETURNS TRIGGER AS $$
-BEGIN
-  NEW.invite_code := upper(substr(md5(random()::text), 1, 8));
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER set_invite_code
-  BEFORE INSERT ON groups
-  FOR EACH ROW
-  WHEN (NEW.invite_code IS NULL)
-  EXECUTE FUNCTION generate_invite_code();
 
 -- 2. Members 테이블 (가족 구성원) - Auth 사용자와 연결
 CREATE TABLE IF NOT EXISTS members (
@@ -189,8 +174,11 @@ CREATE POLICY "Members can update group budgets"
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Data API 접근 권한 (인증된 사용자만, anon 차단)
 -- ─────────────────────────────────────────────────────────────────────────────
-GRANT SELECT, INSERT, UPDATE ON public.groups TO authenticated;
-GRANT SELECT, INSERT, UPDATE ON public.members TO authenticated;
+-- groups, members는 이름만 직접 수정 가능 (role, group_id, invite_code 변경 차단)
+-- Supabase 기본 권한이 테이블 전체 UPDATE를 주므로 먼저 회수한다
+REVOKE UPDATE ON public.members, public.groups FROM authenticated;
+GRANT SELECT, INSERT, UPDATE (name) ON public.groups TO authenticated;
+GRANT SELECT, INSERT, UPDATE (name) ON public.members TO authenticated;
 GRANT SELECT ON public.categories TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.transactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.frequent_transactions TO authenticated;
@@ -262,6 +250,17 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
 REVOKE ALL ON FUNCTION public.create_group(TEXT, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.create_group(TEXT, TEXT) TO authenticated;
+
+-- RPC 함수: regenerate_invite_code (자기 그룹의 초대 코드 재발급)
+CREATE OR REPLACE FUNCTION public.regenerate_invite_code()
+RETURNS TEXT AS $$
+  UPDATE public.groups SET invite_code = DEFAULT
+  WHERE id = public.user_group_id()
+  RETURNING invite_code;
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.regenerate_invite_code() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.regenerate_invite_code() TO authenticated;
 
 -- RPC 함수: increment_frequent_usage (권한 검증 포함)
 CREATE OR REPLACE FUNCTION increment_frequent_usage(row_id UUID)
