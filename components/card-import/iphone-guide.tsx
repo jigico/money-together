@@ -88,6 +88,13 @@ export function IphoneGuide({ token }: { token: string | null }) {
                 <li>다른 휴대폰에서 내 번호로 <b>승인 1,000원 시험</b>이라고 문자를 보내요. 내역에 &lsquo;시험&rsquo; 1,000원이 보이면 끝이에요. 확인한 뒤 그 내역은 지우세요.</li>
             </Step>
 
+            <Step title="5단계. 취소 문자도 반영하기">
+                <li>취소 문자에는 &lsquo;승인&rsquo;이 없는 카드가 있어서 자동화가 하나 더 필요해요. 신한카드가 그래요.</li>
+                <li>단축어 앱의 <Tap>자동화</Tap> 목록에서 방금 만든 자동화를 길게 눌러 <Tap>복제</Tap>하세요. 복제가 없으면 2~4단계로 하나 더 만드세요.</li>
+                <li>새 자동화의 메시지 포함 내용만 <b>승인</b>에서 <b>취소</b>로 바꿔요. 토큰은 다시 발급하지 말고 그대로 쓰세요.</li>
+                <li>&lsquo;승인취소&rsquo; 문자가 와서 둘 다 실행되어도 한 번만 처리돼요.</li>
+            </Step>
+
             <section>
                 <h2 className="text-sm font-semibold text-gray-500 mb-3 px-2">잘 안될 때</h2>
                 <Card className="bg-white rounded-2xl p-5 shadow-sm border-0">
@@ -110,7 +117,7 @@ export function IphoneGuide({ token }: { token: string | null }) {
                     <Help title="시험은 됐는데 결제가 등록되지 않아요">
                         <p>이 화면 위쪽에 &lsquo;확인 필요&rsquo;가 있는지 먼저 보세요. 읽지 못한 결제가 거기에 남아요.</p>
                         <p>없다면 자동화가 &lsquo;즉시 실행&rsquo;인지, text 오른쪽 칸이 직접 친 글자가 아니라 &lsquo;단축어 입력&rsquo;인지 확인하세요.</p>
-                        <p>KB국민카드처럼 문자에 &lsquo;승인&rsquo;이 없으면 메시지 포함 내용을 &lsquo;누적&rsquo;으로 바꾸세요.</p>
+                        <p>카드 문자에 KB국민카드처럼 문자에 &lsquo;승인&rsquo;이 없으면lsquo;승인KB국민카드처럼 문자에 &lsquo;승인&rsquo;이 없으면rsquo;이라는 말이 없으면 메시지 포함 내용을 &lsquo;누적&rsquo;으로 바꾸세요.</p>
                     </Help>
                     <Help title="문자 대신 카드 앱 알림만 와요 (iOS 27 이상)">
                         <p>2단계에서 &lsquo;메시지&rsquo; 대신 &lsquo;앱 알림&rsquo;을 고르고 카드 앱만 선택하세요. text에는 알림의 제목과 본문을 모두 넣어요.</p>
