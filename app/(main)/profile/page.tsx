@@ -341,6 +341,16 @@ export default function ProfilePage() {
                             <ChevronRight className="w-5 h-5 text-gray-400" />
                         </Link>
                         <div className="border-t border-gray-100" />
+                        <Link href="/card-import" className="w-full px-5 py-4 flex items-center justify-between active:bg-gray-50 transition-colors">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center">
+                                    <CreditCard className="w-5 h-5 text-purple-600" />
+                                </div>
+                                <span className="text-[15px] font-medium text-gray-900">카드 결제 자동 등록</span>
+                            </div>
+                            <ChevronRight className="w-5 h-5 text-gray-400" />
+                        </Link>
+                        <div className="border-t border-gray-100" />
                         <button
                             onClick={() => { setBudgetInput(String(currentBudget)); setShowBudgetModal(true) }}
                             className="w-full px-5 py-4 flex items-center justify-between active:bg-gray-50 transition-colors"

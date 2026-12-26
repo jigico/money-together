@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { ChevronLeft, ChevronRight, Plus, CreditCard, Home, User, Calendar, List, SlidersHorizontal, X, ShieldCheck, Smartphone, Repeat, Receipt } from "lucide-react"
 import Link from "next/link"
+import { CardImportReviewNotice } from "@/components/card-import/review-notice"
 import { motion, AnimatePresence } from "framer-motion"
 import { getTransactions, getCategories, getMembers } from "@/lib/supabase/queries"
 import type { TransactionUI, Category, Member, TransactionType } from "@/types/database"
@@ -404,6 +405,8 @@ function HistoryContent() {
                         <AnimatedCounter value={totalAmount} />원
                     </p>
                 </motion.div>
+
+                <CardImportReviewNotice />
 
                 {/* View Toggle & Filter Buttons */}
                 <div className="flex justify-end items-center gap-2 mt-3">

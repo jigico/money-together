@@ -5,10 +5,11 @@ import { CalendarDatePicker } from "@/components/entry/calendar-date-picker"
 import { EntryFormSkeleton } from "@/components/entry/entry-form-skeleton"
 import { MemberSelector } from "@/components/entry/member-selector"
 import { NumberKeypad } from "@/components/entry/number-keypad"
+import { deleteCardImportReview, getCardImportReviews } from "@/lib/supabase/card-import"
 import { getCurrentUserMemberId } from "@/lib/supabase/helpers"
 import { addFrequentTransaction, addTransaction } from "@/lib/supabase/mutations"
 import { getCategories, getFrequentTransactions, getMembers } from "@/lib/supabase/queries"
-import type { Category, FrequentTransaction, Member, TransactionType } from "@/types/database"
+import type { CardImportReview, Category, FrequentTransaction, Member, TransactionType } from "@/types/database"
 import { Baby, Banknote, BarChart2, Bitcoin, Briefcase, Building, Building2, Calendar, Car, ChevronDown, ChevronLeft, CircleDollarSign, Coffee, Gamepad2, Gift, GraduationCap, Heart, Home, Hospital, Hotel, Landmark, MoreHorizontal, PiggyBank, Plane, RotateCcw, Shield, Shirt, ShoppingBasket, Theater, TrendingUp, Utensils, X, Zap, ShieldCheck, Smartphone, Repeat, Receipt } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -129,6 +130,8 @@ export default function AddPage() {
     const [currentUserMemberId, setCurrentUserMemberId] = useState<string | null>(null)
     // 기본은 네이티브 키보드 입력, 토글 시 커스텀 키패드 표시
     const [keypadVisible, setKeypadVisible] = useState(false)
+    // 자동 등록하지 못한 카드 결제를 이어서 입력하는 경우
+    const [cardImport, setCardImport] = useState<CardImportReview | null>(null)
 
     useEffect(() => {
         async function fetchData() {
@@ -141,6 +144,15 @@ export default function AddPage() {
                 setCategories(categoriesData)
                 setMembers(membersData)
                 setFrequentTemplates(templatesData)
+
+                const importId = new URLSearchParams(window.location.search).get('import')
+                const review = importId ? (await getCardImportReviews()).find((r) => r.id === importId) : undefined
+                if (review) {
+                    setCardImport(review)
+                    if (review.amount) setAmount(String(review.amount))
+                    setPayee(review.payee ?? "")
+                    if (review.used_on) setSelectedDate(new Date(`${review.used_on}T00:00:00`))
+                }
 
                 // 로그인한 사용자를 기본 선택
                 const myMemberId = await getCurrentUserMemberId()
@@ -223,6 +235,10 @@ export default function AddPage() {
                 transaction_type: transactionType,
             })
 
+            if (cardImport && !(await deleteCardImportReview(cardImport.id))) {
+                alert('내역은 저장했지만 확인 필요 목록에서 지우지 못했습니다. 목록에서 직접 지워주세요.')
+            }
+
             // 자주 쓰는 내역으로 저장 체크된 경우
             if (saveAsTemplate) {
                 const result = await addFrequentTransaction({
@@ -281,6 +297,12 @@ export default function AddPage() {
                     <RotateCcw className="w-5 h-5 text-gray-500" />
                 </button>
             </header>
+
+            {cardImport && (
+                <p className="mx-6 mb-3 whitespace-pre-wrap break-words rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    {cardImport.raw_text}
+                </p>
+            )}
 
             {/* Transaction Type Tabs */}
             <div className="px-6 pb-3 flex-shrink-0">

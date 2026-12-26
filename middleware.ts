@@ -126,8 +126,9 @@ export const config = {
          * - _next/image (image optimization files)
          * - favicon.ico (favicon file)
          * - manifest.webmanifest (홈 화면 앱 설정, 로그인 없이 읽혀야 함)
+         * - api/card-import (휴대폰이 로그인 없이 호출, 본문의 토큰으로 확인)
          * - public files (public directory)
          */
-        '/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|api/card-import$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }

@@ -136,6 +136,18 @@ export interface Category {
     is_system: boolean
 }
 
+/** 자동 등록하지 못해 직접 확인해야 하는 카드 결제 */
+export interface CardImportReview {
+    id: string
+    reason: 'unreadable' | 'duplicate' | 'cancel'
+    source: string
+    raw_text: string
+    amount: number | null
+    payee: string | null
+    used_on: string | null
+    received_at: string
+}
+
 // FrequentTransaction Type (자주 쓰는 내역 템플릿)
 export interface FrequentTransaction {
     id: string
