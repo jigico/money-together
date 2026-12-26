@@ -15,6 +15,7 @@ describe('POST /api/card-import', () => {
     it.each([
         ['JSON 아님', 'x', 400],
         ['null', 'null', 400],
+        ['text 항목 없음', { token }, 400],
         ['글자가 아닌 내용', { token, text: 1 }, 400],
         ['너무 긴 내용', { token, text: '가'.repeat(1001) }, 400],
         ['너무 큰 본문', 'x'.repeat(8001), 400],
@@ -24,13 +25,17 @@ describe('POST /api/card-import', () => {
         expect(rpc).not.toHaveBeenCalled()
     })
 
+    it('text 항목이 없으면 무엇이 빠졌는지 알려준다', async () => {
+        expect(await (await send({ token })).json()).toMatchObject({ result: 'missing_text' })
+    })
+
     it('결제가 아닌 내용은 DB에 보내지 않는다', async () => {
         const response = await send({ token, text: '인증번호 123456' })
         expect(await response.json()).toMatchObject({ result: 'ignored' })
         expect(rpc).not.toHaveBeenCalled()
     })
 
-    it.each([{ token }, { token, text: '' }, { token, text: ' \n' }])('내용이 비어 있으면 연결 확인으로 처리한다: %j', async (body) => {
+    it.each([{ token, text: '' }, { token, text: ' \n' }])('내용이 비어 있으면 연결 확인으로 처리한다: %j', async (body) => {
         rpc.mockResolvedValue({ data: 'connected', error: null })
         expect(await (await send(body)).json()).toMatchObject({ result: 'connected' })
         expect(rpc).toHaveBeenCalledWith('import_card_message', expect.objectContaining({ p_kind: 'ping' }))

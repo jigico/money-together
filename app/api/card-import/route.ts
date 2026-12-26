@@ -9,13 +9,14 @@ const MAX_BODY = 8_000
 const MAX_TEXT = 1_000
 
 const RESULTS: Record<string, [status: number, message: string]> = {
-    connected: [200, '연결됐어요'],
+    connected: [200, '연결됐어요. 문자 없이 보낸 시험이라 지출은 등록하지 않았어요'],
     registered: [200, '지출로 등록했어요'],
     canceled: [200, '취소된 결제를 지웠어요'],
     duplicate: [200, '이미 처리한 결제예요'],
     review: [200, '가계부에서 확인이 필요해요'],
     ignored: [200, '결제 내용이 아니라서 넘어갔어요'],
     invalid_request: [400, '요청 형식이 올바르지 않아요'],
+    missing_text: [400, 'text 항목이 없어요. 문자 내용을 보내도록 text를 추가해 주세요'],
     invalid_token: [401, '연결 토큰이 올바르지 않아요. 가계부에서 다시 발급해 주세요'],
     rate_limited: [429, '짧은 시간에 너무 많이 보냈어요'],
 }
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
     } catch {
         return reply('invalid_request')
     }
-    const { token, source, text = '' } = input ?? {}
+    const { token, source, text } = input ?? {}
+    // 토큰만 보내면 연결은 되지만 결제가 등록되지 않으므로 바로 알려준다
+    if (typeof token === 'string' && text == null) return reply('missing_text')
     if (typeof token !== 'string' || typeof text !== 'string' || text.length > MAX_TEXT) return reply('invalid_request')
     if (!/^mt_[0-9a-f]{64}$/.test(token.trim())) return reply('invalid_token')
 
