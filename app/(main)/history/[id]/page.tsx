@@ -5,6 +5,7 @@ import { CalendarDatePicker } from "@/components/entry/calendar-date-picker"
 import { EntryFormSkeleton } from "@/components/entry/entry-form-skeleton"
 import { MemberSelector } from "@/components/entry/member-selector"
 import { NumberKeypad } from "@/components/entry/number-keypad"
+import { isAutoImported } from "@/lib/supabase/card-import"
 import { addFrequentTransaction, deleteTransaction, updateTransaction } from "@/lib/supabase/mutations"
 import { getCategories, getMembers, getSingleTransaction } from "@/lib/supabase/queries"
 import type { Category, Member, TransactionType } from "@/types/database"
@@ -113,20 +114,23 @@ export default function TransactionDetailPage() {
     const [saving, setSaving] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [saveAsTemplate, setSaveAsTemplate] = useState(false)
+    const [autoImported, setAutoImported] = useState(false)
     // 기본은 네이티브 키보드 입력, 토글 시 커스텀 키패드 표시
     const [keypadVisible, setKeypadVisible] = useState(false)
 
     useEffect(() => {
         async function fetchData() {
             try {
-                const [categoriesData, membersData, transactionData] = await Promise.all([
+                const [categoriesData, membersData, transactionData, autoImportedData] = await Promise.all([
                     getCategories(),
                     getMembers(),
                     getSingleTransaction(transactionId),
+                    isAutoImported(transactionId),
                 ])
 
                 setCategories(categoriesData)
                 setMembers(membersData)
+                setAutoImported(autoImportedData)
 
                 if (transactionData) {
                     // 기존 데이터로 폼 미리 읽기
@@ -312,6 +316,9 @@ export default function TransactionDetailPage() {
                     keypadVisible={keypadVisible}
                     onToggleKeypad={() => setKeypadVisible((v) => !v)}
                 />
+                {autoImported && (
+                    <p className="mt-1 text-center text-xs text-gray-500">카드 결제로 자동 등록된 내역</p>
+                )}
             </div>
 
             {/* Member Selection */}

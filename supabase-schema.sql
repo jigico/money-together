@@ -1,5 +1,5 @@
 -- Money Together Supabase 데이터베이스 스키마 (Multi-Household Support)
--- 최종 업데이트: 2026-12-26 (migration 009까지 반영)
+-- 최종 업데이트: 2026-12-27 (migration 011까지 반영)
 
 -- 1. Groups 테이블 (부부/가구 그룹)
 CREATE TABLE IF NOT EXISTS groups (
@@ -469,6 +469,18 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
 
 REVOKE ALL ON FUNCTION public.import_card_message(TEXT, TEXT, TEXT, TEXT, INTEGER, TEXT, DATE) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.import_card_message(TEXT, TEXT, TEXT, TEXT, INTEGER, TEXT, DATE) TO anon, authenticated;
+
+-- (migration 011) 수신 기록은 받은 본인만 볼 수 있으므로, 같은 그룹 구성원에게는 자동 등록 여부만 알려준다
+CREATE OR REPLACE FUNCTION public.is_auto_imported(p_transaction_id UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.card_imports
+    WHERE transaction_id = p_transaction_id AND group_id = public.user_group_id()
+  );
+$$ LANGUAGE sql SECURITY DEFINER STABLE SET search_path = '';
+
+REVOKE ALL ON FUNCTION public.is_auto_imported(UUID) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_auto_imported(UUID) TO authenticated;
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 초기 데이터 삽입

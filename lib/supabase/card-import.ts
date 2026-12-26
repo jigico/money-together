@@ -23,6 +23,13 @@ export async function getCardImportConnection(): Promise<{ last_used_at: string 
     return data as { last_used_at: string | null } | null
 }
 
+// 카드 결제로 자동 등록된 거래인지. 표시용이라 조회에 실패하면 false
+export async function isAutoImported(transactionId: string): Promise<boolean> {
+    const { data, error } = await (supabase as any).rpc('is_auto_imported', { p_transaction_id: transactionId })
+    if (error) console.error('Error checking auto import:', error)
+    return data === true
+}
+
 // 확인 필요 목록 (최신순)
 export async function getCardImportReviews(): Promise<CardImportReview[]> {
     const { data, error } = await supabase
