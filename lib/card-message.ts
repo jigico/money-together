@@ -56,7 +56,8 @@ function findPayee(body: string): string | null {
             }
             while (words.length && isLabel(words[0])) words.shift()
             while (words.length && isLabel(words[words.length - 1])) words.pop()
-            return words.join(' ').replace(/^[-/,.:]+|[-/,.:(]+$/g, '')
+            // 'SK통신료(44434)'의 번호는 바뀔 수 있어, 같은 사용처로 묶이도록 뺀다
+            return words.join(' ').replace(/^[-/,.:]+|[-/,.:(]+$/g, '').replace(/\s*\(\d{4,}\)$/, '')
         })
         .filter((part) => /[가-힣A-Za-z]/.test(part))
     return candidates.length === 1 ? candidates[0] : null
@@ -72,6 +73,8 @@ export function parseCardMessage(raw: string, now = new Date()): CardMessage {
         .replace(/승인\s*번호[ :]*\d+|채널 추가하고[^\n]*/g, '')
         // KB국민은행 체크카드 문자는 금액에 '원'이 없다
         .replace(/(체크카드출금\s*[\d,]+)(?![\d,]|\s*원)/, '$1원')
+        // 삼성카드 자동결제 문자는 '승인'과 시각 없이 접수일만 온다. 시각은 쓰지 않으므로 00:00으로 채운다
+        .replace(/자동결제\s*(\d{1,2}\/\d{1,2})\s*접수/, '승인 $1 00:00')
     const payee = findPayee(body)
     // 사용처 이름에 든 단어로 종류를 잘못 판단하지 않게 한다
     const notice = payee ? body.replace(payee, '') : body
