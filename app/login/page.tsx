@@ -53,7 +53,10 @@ function LoginContent() {
                 const result = await signUp(email, password, nickname)
 
                 if (!result.success) {
-                    setError(result.error?.message || '회원가입에 실패했습니다.')
+                    const msg = result.error?.message || ''
+                    setError(msg.toLowerCase().includes('rate limit')
+                        ? '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.'
+                        : msg || '회원가입에 실패했습니다.')
                     setLoading(false)
                     return
                 }
@@ -93,10 +96,15 @@ function LoginContent() {
     const handleResend = async (targetEmail: string) => {
         setResendLoading(true)
         setResendSuccess(false)
+        setError('')
         try {
-            await supabase.auth.resend({ type: 'signup', email: targetEmail })
+            // resend는 실패해도 throw하지 않고 error를 반환한다
+            const { error } = await supabase.auth.resend({ type: 'signup', email: targetEmail })
+            if (error) throw error
             setResendSuccess(true)
-        } catch { }
+        } catch {
+            setError('메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.')
+        }
         finally { setResendLoading(false) }
     }
 
@@ -126,8 +134,9 @@ function LoginContent() {
                         {resendLoading ? '발송 중...' : '인증 메일 다시 보내기'}
                     </button>
                 )}
+                {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
                 <button
-                    onClick={() => { setPendingEmail(null); setMode('login') }}
+                    onClick={() => { setPendingEmail(null); setMode('login'); setError('') }}
                     className="text-sm text-gray-400 hover:text-gray-600 transition-colors"
                 >
                     로그인 화면으로 돌아가기
