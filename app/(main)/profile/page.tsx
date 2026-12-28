@@ -28,6 +28,7 @@ import Link from "next/link"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getAndroidApp } from "@/lib/android-app"
 import { InstallGuide } from "@/components/profile/install-guide"
 import { supabase } from "@/lib/supabase/client"
 import { getCurrentGroupInfo } from "@/lib/supabase/group-info"
@@ -116,6 +117,7 @@ export default function ProfilePage() {
     const handleLogout = async () => {
         try {
             await supabase.auth.signOut()
+            getAndroidApp()?.disconnect()
             router.push('/login')
         } catch (error) {
             console.error('Logout error:', error)
@@ -382,7 +384,7 @@ export default function ProfilePage() {
                     </Card>
                 </div>
 
-                <InstallGuide />
+                {!getAndroidApp() && <InstallGuide />}
 
                 {/* 계정 */}
                 <div>

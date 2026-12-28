@@ -30,20 +30,26 @@ export async function POST(request: Request) {
     const body = await request.text()
     if (body.length > MAX_BODY) return reply('invalid_request')
 
-    let input: { token?: unknown; source?: unknown; text?: unknown } | null
+    let input: { token?: unknown; source?: unknown; title?: unknown; text?: unknown } | null
     try {
         input = JSON.parse(body)
     } catch {
         return reply('invalid_request')
     }
-    const { token, source, text } = input ?? {}
+    const { token, source, title, text } = input ?? {}
     // 토큰만 보내면 연결은 되지만 결제가 등록되지 않으므로 바로 알려준다
     if (typeof token === 'string' && text == null) return reply('missing_text')
     if (typeof token !== 'string' || typeof text !== 'string' || text.length > MAX_TEXT) return reply('invalid_request')
     if (!/^mt_[0-9a-f]{64}$/.test(token.trim())) return reply('invalid_token')
 
     // 단축어 편집 화면에서 실행 버튼으로 시험하면 문자 없이 빈 내용이 온다
-    const parsed = parseCardMessage(text.trim() || PING_TEXT)
+    let parsed = parseCardMessage(text.trim() || PING_TEXT)
+    let fullText = text
+    // Android 앱은 알림 제목을 따로 보낸다. 제목에 금액이나 사용처가 있는 앱이 있어, 본문만으로 못 읽을 때만 합친다
+    if (typeof title === 'string' && title.trim() && (parsed.kind === 'ignore' || parsed.kind === 'review')) {
+        fullText = `${title.trim()}\n${text}`
+        parsed = parseCardMessage(fullText)
+    }
     if (parsed.kind === 'ignore') return reply('ignored')
     const payment = 'amount' in parsed ? parsed : null
 
@@ -56,7 +62,7 @@ export async function POST(request: Request) {
         p_token: token.trim(),
         p_kind: parsed.kind,
         p_source: typeof source === 'string' ? source : '',
-        p_text: text,
+        p_text: fullText,
         p_amount: payment?.amount ?? null,
         p_payee: payment?.payee ?? null,
         p_used_on: payment?.date ?? null,

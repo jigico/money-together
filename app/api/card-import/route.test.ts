@@ -41,6 +41,18 @@ describe('POST /api/card-import', () => {
         expect(rpc).toHaveBeenCalledWith('import_card_message', expect.objectContaining({ p_kind: 'ping' }))
     })
 
+    it.each([
+        ['본문만으로 충분하면 제목을 빼고 읽는다', 'KB Pay', text, 'approve', '가상카페', text],
+        ['제목에 금액이 있으면 합쳐 읽는다', '12,300원 승인', 'KB국민카드 1234\n가상카페', 'approve', '가상카페', '12,300원 승인\nKB국민카드 1234\n가상카페'],
+        ['제목이 사용처이면 합쳐 읽는다', '가상카페', '신한카드 12,300원 승인', 'approve', '가상카페', '가상카페\n신한카드 12,300원 승인'],
+    ])('알림 제목: %s', async (_, title, body, kind, payee, stored) => {
+        rpc.mockResolvedValue({ data: 'registered', error: null })
+        await send({ token, source: 'KB Pay', title, text: body })
+        expect(rpc).toHaveBeenCalledWith('import_card_message', expect.objectContaining({
+            p_kind: kind, p_amount: 12300, p_payee: payee, p_text: stored,
+        }))
+    })
+
     it('해석한 결제를 전달하고 결과를 돌려준다', async () => {
         rpc.mockResolvedValue({ data: 'registered', error: null })
         const response = await send({ token, source: '문자', text })

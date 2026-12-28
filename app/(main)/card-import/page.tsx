@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, KeyRound } from "lucide-react"
+import { AndroidConnect } from "@/components/card-import/android-connect"
 import { IphoneGuide } from "@/components/card-import/iphone-guide"
 import { CardImportReviewNotice } from "@/components/card-import/review-notice"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getAndroidApp } from "@/lib/android-app"
 import { getCardImportConnection, issueCardImportToken } from "@/lib/supabase/card-import"
 
 export default function CardImportPage() {
@@ -29,17 +31,18 @@ export default function CardImportPage() {
         return () => document.removeEventListener('visibilitychange', refresh)
     }, [])
 
-    const handleIssue = async () => {
-        if (connection?.last_used_at && !confirm('다시 발급하면 지금 연결된 휴대폰은 새 토큰을 넣을 때까지 등록이 멈춥니다. 계속할까요?')) return
+    const handleIssue = async (): Promise<string | null> => {
+        if (connection?.last_used_at && !confirm('다시 발급하면 지금 연결된 휴대폰은 새 토큰을 넣을 때까지 등록이 멈춥니다. 계속할까요?')) return null
         setIssuing(true)
         const issued = await issueCardImportToken()
         setIssuing(false)
         if (!issued) {
             alert('토큰을 발급하지 못했습니다. 다시 시도해주세요.')
-            return
+            return null
         }
         setToken(issued)
         setConnection({ last_used_at: null })
+        return issued
     }
 
     const status = !connection
@@ -70,6 +73,10 @@ export default function CardImportPage() {
                 <div role="status" aria-label="불러오는 중" className="px-5 space-y-4">
                     <Skeleton className="h-40 rounded-2xl" />
                     <Skeleton className="h-40 rounded-2xl" />
+                </div>
+            ) : getAndroidApp() ? (
+                <div className="px-5 space-y-6">
+                    <AndroidConnect received={status} issuing={issuing} issue={handleIssue} />
                 </div>
             ) : (
                 <div className="px-5 space-y-6">

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">머니투게더</string>
+    <string name="base_url" translatable="false">https://money-together.vercel.app</string>
+</resources>
